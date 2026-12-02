@@ -1,0 +1,79 @@
+name: Build IronPulse Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Generate Android project & sync web assets
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Set Android Version (v3.0.0) & Audio Permissions
+        run: |
+          python3 - << 'PY'
+          import re
+          # Inject audio storage permissions
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r", encoding="utf-8") as f:
+              s = f.read()
+          nl = chr(10)
+          perms = (
+              '    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />' + nl +
+              '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />' + nl
+          )
+          if "READ_MEDIA_AUDIO" not in s:
+              s = s.replace("    <application", perms + "    <application", 1)
+              if "READ_MEDIA_AUDIO" not in s:
+                  s = s.replace("<application", perms + "<application", 1)
+              with open(p, "w", encoding="utf-8") as f:
+                  f.write(s)
+
+          # Set versionCode 4 and versionName "3.0.0"
+          g = "android/app/build.gradle"
+          with open(g, "r", encoding="utf-8") as f:
+              gs = f.read()
+          gs = re.sub(r'versionCode\s+\d+', 'versionCode 4', gs, count=1)
+          gs = re.sub(r'versionName\s+"[^"]+"', 'versionName "3.0.0"', gs, count=1)
+          with open(g, "w", encoding="utf-8") as f:
+              f.write(gs)
+          PY
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload IronPulse v3.0.0 APK Artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: IronPulse-v3.0.0-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
