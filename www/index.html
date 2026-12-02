@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>IronPulse — Gym, Superset, Focus &amp; Music</title>
+  <style>
+    :root {
+      --bg-black: #000000;
+      --glass-card: linear-gradient(155deg, rgba(255, 255, 255, 0.068) 0%, rgba(12, 12, 16, 0.78) 100%);
+      --glass-soft: rgba(255, 255, 255, 0.05);
+      --glass-inset: rgba(0, 0, 0, 0.56);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-main: #F8FAFC;
+      --text-muted: rgba(226, 232, 240, 0.62);
+      --text-dim: rgba(148, 163, 184, 0.45);
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --cyan: #38BDF8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --indigo: #818CF8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --amber: #FBBF24;
+      --rose: #FB7185;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #000000;
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Tahoma", sans-serif;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* GPU-friendly fixed ambient glass glow (no repaint jank on scroll) */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      transform: translateZ(0);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(52, 211, 153, 0.14) 0%, transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(99, 102, 241, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 80% 84%, rgba(56, 189, 248, 0.1) 0%, transparent 40%),
+        #000000;
+    }
+
+    .app-shell {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 620px; min-height: 100vh;
+      margin: 0 auto;
+      display: flex; flex-direction: column;
+      border-inline: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Clean Minimalist Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(8, 8, 12, 0.84);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(11px + env(safe-area-inset-top, 0px)) 16px 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, #34D399, #10B981);
+      display: flex; align-items: center; justify-content: center;
+      color: #021C10;
+      box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.45);
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    .account-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--glass-soft); border: 1px solid var(--border-strong);
+      border-radius: 999px; padding: 4px 10px 4px 4px;
+      color: var(--text-main); font-size: 12px; font-weight: 700;
+    }
+    [dir="rtl"] .account-pill { padding: 4px 4px 4px 10px; }
+    .avatar-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: #021C10;
+    }
+
+    /* Buttons & Inputs */
+    button, .btn-label {
+      font-family: inherit; cursor: pointer; border: none; outline: none;
+      transition: transform 0.14s var(--ease), background-color 0.18s ease, opacity 0.18s ease;
+    }
+    button:active, .btn-label:active { transform: scale(0.96); }
+
+    .icon-btn {
+      background: var(--glass-soft); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: var(--radius-sm);
+      padding: 6px 10px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .icon-btn.lang { color: #7DD3FC; border-color: rgba(56, 189, 248, 0.3); }
+    .icon-btn.music-live { border-color: rgba(52, 211, 153, 0.55); color: #6EE7B7; background: var(--emerald-soft); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #34D399, #10B981);
+      color: #021C10; font-weight: 800;
+      border-radius: var(--radius-md); padding: 11px 16px; font-size: 13px;
+      box-shadow: 0 8px 22px -6px rgba(16, 185, 129, 0.45);
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #38BDF8, #0EA5E9);
+      color: #031B2A; font-weight: 800;
+      border-radius: var(--radius-md); padding: 11px 16px; font-size: 13px;
+    }
+    .btn-indigo {
+      background: linear-gradient(135deg, #818CF8, #6366F1);
+      color: #FFFFFF; font-weight: 800;
+      border-radius: var(--radius-md); padding: 11px 16px; font-size: 13px;
+    }
+    .btn-ghost {
+      background: var(--glass-soft); color: var(--text-main); font-weight: 700;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 10px 13px; font-size: 12px;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14); color: #FECDD3; font-weight: 700;
+      border: 1px solid rgba(251, 113, 133, 0.32); border-radius: var(--radius-md);
+      padding: 9px 13px; font-size: 12px;
+    }
+    .btn-soft-indigo {
+      background: var(--indigo-soft); color: #C7D2FE; font-weight: 700;
+      border: 1px solid rgba(129, 140, 248, 0.3); border-radius: var(--radius-md);
+      padding: 11px; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-soft-cyan {
+      background: var(--cyan-soft); color: #BAE6FD; font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.3); border-radius: var(--radius-md);
+      padding: 11px; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      background: var(--glass-inset); color: #FFFFFF;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 9px 11px; font-size: 14px; font-weight: 700; outline: none;
+    }
+    select option { background: #09090B; color: #F8FAFC; }
+    textarea { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 500; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: rgba(52, 211, 153, 0.65); }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Spacious Layout & Smoked Glass Cards */
+    main { flex: 1; padding: 16px 16px 150px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .view-panel { animation: fadeIn 0.2s var(--ease); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 9px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .card {
+      background: var(--glass-card);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform: translateZ(0);
+    }
+    /* Superset Highlight Card */
+    .card.superset-A { border-inline-start: 3px solid #818CF8; }
+    .card.superset-B { border-inline-start: 3px solid #38BDF8; }
+    .card.superset-C { border-inline-start: 3px solid #FBBF24; }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md); padding: 10px 8px; text-align: center;
+    }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
+    .stat-val { font-size: 15px; font-weight: 800; margin-top: 3px; }
+
+    .goal-track { width: 100%; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+    .goal-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10B981, #38BDF8); transition: width 0.35s var(--ease); }
+
+    /* Uncluttered Set Rows */
+    .set-headers {
+      display: grid; grid-template-columns: 32px 1fr 72px 72px; gap: 8px;
+      padding: 0 8px; font-size: 10px; font-weight: 700;
+      color: var(--text-muted); text-align: center;
+    }
+    .set-row {
+      display: grid; grid-template-columns: 32px 1fr 72px 72px; gap: 8px; align-items: center;
+      padding: 7px 8px; border-radius: 13px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .set-row.done { background: var(--emerald-soft); border-color: rgba(52, 211, 153, 0.42); }
+    .set-num { text-align: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; color: var(--text-muted); }
+    .set-row.done .set-num { color: #6EE7B7; }
+    .set-input { width: 100%; text-align: center; padding: 7px 4px; font-size: 14px; }
+    .check-btn {
+      width: 36px; height: 32px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+      color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .check-btn.done { background: linear-gradient(135deg, #34D399, #10B981); border-color: transparent; color: #021C10; }
+    .del-set-btn { background: transparent; color: var(--text-dim); padding: 4px; display: inline-flex; }
+
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 8px;
+      font-size: 10px; font-weight: 800;
+      background: var(--cyan-soft); border: 1px solid rgba(56, 189, 248, 0.25); color: #BAE6FD;
+    }
+    .ss-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 8px;
+      font-size: 10px; font-weight: 800; cursor: pointer;
+      background: rgba(129, 140, 248, 0.18); border: 1px solid rgba(129, 140, 248, 0.4); color: #C7D2FE;
+    }
+    .ss-pill.none { background: rgba(255, 255, 255, 0.04); border-color: var(--border); color: var(--text-dim); }
+    .ss-pill.B { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.4); color: #BAE6FD; }
+    .ss-pill.C { background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.4); color: #FDE68A; }
+
+    /* Segmented Controls (keeps every tab neat & uncluttered) */
+    .seg-control {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 5px;
+    }
+    .seg-control.two { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn {
+      padding: 9px 6px; border-radius: 11px; font-size: 12px; font-weight: 800;
+      background: transparent; color: var(--text-muted);
+    }
+    .seg-btn.active { background: linear-gradient(135deg, #34D399, #10B981); color: #021C10; }
+
+    /* Timers */
+    .ring-wrap { position: relative; width: 206px; height: 206px; margin: 4px auto; display: flex; align-items: center; justify-content: center; }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .ring-time { font-size: 40px; font-weight: 800; font-family: ui-monospace, monospace; letter-spacing: -0.02em; }
+    .ring-progress { transition: stroke-dashoffset 0.2s linear, stroke 0.2s ease; }
+
+    .preset-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .preset-btn {
+      padding: 7px 12px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      background: var(--glass-soft); border: 1px solid var(--border); color: var(--text-main);
+    }
+    .preset-btn.active { background: var(--emerald-soft); border-color: rgba(52, 211, 153, 0.55); color: #A7F3D0; }
+
+    /* Floating Rest Bar */
+    .floating-bar {
+      position: fixed; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 592px; z-index: 40;
+      background: rgba(8, 16, 14, 0.92);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(52, 211, 153, 0.42); border-radius: 18px;
+      padding: 10px 14px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    /* Clean Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 620px; z-index: 30;
+      background: rgba(6, 6, 9, 0.92);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .nav-btn {
+      background: transparent; color: var(--text-muted); border-radius: 13px;
+      padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700;
+    }
+    .nav-btn.active { color: #6EE7B7; background: var(--emerald-soft); }
+
+    /* Focus Mode Overlay */
+    .focus-overlay {
+      position: fixed; inset: 0; z-index: 55;
+      background: radial-gradient(circle at 20% 15%, rgba(52, 211, 153, 0.14) 0%, transparent 42%), #000000;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(22px + env(safe-area-inset-bottom, 0px));
+      max-width: 620px; margin: 0 auto;
+    }
+    .focus-stepper {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--glass-card); border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 10px 14px;
+    }
+    .step-btn {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-strong);
+      color: #FFF; font-size: 20px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .focus-complete-btn {
+      width: 100%; padding: 17px; border-radius: 20px;
+      background: linear-gradient(135deg, #34D399, #10B981);
+      color: #021C10; font-size: 16px; font-weight: 900;
+      box-shadow: 0 12px 30px -6px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Music & Lists */
+    .track-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 13px;
+      background: rgba(0, 0, 0, 0.48); border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .track-item.active { border-color: rgba(52, 211, 153, 0.5); background: var(--emerald-soft); }
+    input[type=range] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); padding: 0; border: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px; border-radius: 50%; background: #34D399; border: 2px solid #FFF; cursor: pointer;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 430px; max-height: 86vh; overflow-y: auto;
+      background: #0D0F14; border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      border-radius: 24px; padding: 20px;
+    }
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: rgba(12, 14, 18, 0.95); border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6EE7B7; font-size: 12px; font-weight: 800;
+      padding: 9px 16px; border-radius: 13px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+    }
+
+    .hidden { display: none !important; }
+    .text-emerald { color: #6EE7B7; }
+    .text-cyan { color: #7DD3FC; }
+    .text-muted { color: var(--text-muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .font-mono { font-family: ui-monospace, monospace; }
+    .w-full { width: 100%; }
+    .filter-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .filter-pill {
+      flex-shrink: 0; padding: 7px 13px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      background: var(--glass-soft); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .filter-pill.active { background: linear-gradient(135deg, #34D399, #10B981); border-color: transparent; color: #021C10; }
+
+    .toggle-switch {
+      width: 44px; height: 24px; border-radius: 999px; padding: 2px;
+      display: flex; align-items: center; background: rgba(255, 255, 255, 0.14); justify-content: flex-start;
+      border: 1px solid var(--border);
+    }
+    .toggle-switch.on { background: linear-gradient(135deg, #34D399, #10B981); justify-content: flex-end; }
+    .toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: #FFF; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="app-shell">
+    <!-- Clean Minimalist Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h2v11h-2v-11zm9 0h2v11h-2v-11zM3.5 9h3v6h-3V9zm14 0h3v6h-3V9zM8.5 11h7v2h-7v-2z" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h1>IronPulse <span style="font-size:10px;font-weight:700;color:#6EE7B7;opacity:0.85">v2.0</span></h1>
+          <p id="header-subtitle">Ready to train</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="lang-toggle-btn" class="icon-btn lang" title="Switch English / فارسی">فا</button>
+        <button id="account-btn" class="account-pill" title="Switch Account">
+          <span id="account-avatar" class="avatar-dot" style="background:#34D399">ME</span>
+          <span id="account-name-label" style="max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">My Profile</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ==================== TAB 1: WORKOUT ==================== -->
+      <section id="view-workout" class="stack view-panel">
+        <!-- Compact Session Card -->
+        <div class="card stack-sm" style="gap:12px">
+          <div class="row-between">
+            <select id="routine-select" style="flex:1; min-width:140px; font-size:13px"></select>
+            <div class="row" style="gap:6px">
+              <button id="enter-focus-btn" class="icon-btn" style="background:var(--indigo-soft);border-color:rgba(129,140,248,0.4);color:#C7D2FE" data-i18n="focusBtn">Focus</button>
+              <button id="finish-workout-btn" class="btn-primary" style="padding:7px 13px;font-size:12px" data-i18n="finishBtn">Finish</button>
+            </div>
+          </div>
+
+          <!-- Slim Workout Timer + Live Summary -->
+          <div class="row-between" style="padding:2px 2px 0">
+            <div class="row" style="gap:7px">
+              <span id="session-dot" style="width:8px;height:8px;border-radius:50%;background:#64748B;display:inline-block"></span>
+              <span id="session-clock" class="font-mono" style="font-size:15px;font-weight:800">00:00</span>
+              <span id="session-goal-label" class="text-xs text-muted">/ 60m</span>
+              <button id="session-timer-toggle" class="icon-btn" style="padding:3px 8px;font-size:11px">Start</button>
+              <button id="session-timer-reset" class="icon-btn" style="padding:3px 6px;font-size:11px">&#8635;</button>
+            </div>
+            <div class="text-xs text-muted">
+              <strong id="stat-sets" class="text-emerald">0/0</strong> <span data-i18n="setsShort">sets</span> &bull;
+              <strong id="stat-volume" style="color:#FFF">0 kg</strong>
+            </div>
+          </div>
+          <div class="goal-track"><div id="session-goal-bar" class="goal-fill" style="width:0%"></div></div>
+        </div>
+
+        <!-- Exercise Cards -->
+        <div id="workout-exercises-list" class="stack"></div>
+
+        <!-- Clean Add / Import Row -->
+        <div class="grid-3">
+          <button id="open-picker-btn" class="btn-ghost" data-i18n="addLibrary">+ Library</button>
+          <button id="open-custom-ex-btn" class="btn-soft-indigo" data-i18n="addByHand">+ By Hand</button>
+          <button id="open-import-plan-btn" class="btn-soft-cyan" data-i18n="importPlan">Import .txt</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TIMERS ==================== -->
+      <section id="view-timers" class="stack view-panel hidden">
+        <div class="seg-control">
+          <button data-timer-mode="rest" class="seg-btn active" data-i18n="timerRestTab">Set / Rest</button>
+          <button data-timer-mode="rep" class="seg-btn" data-i18n="timerRepTab">Rep Tempo</button>
+          <button data-timer-mode="stopwatch" class="seg-btn" data-i18n="timerSwTab">Stopwatch</button>
+        </div>
+
+        <!-- Set / Rest Timer -->
+        <div id="timer-panel-rest" class="card stack" style="align-items:center">
+          <div id="rest-timer-label" class="text-xs text-cyan" style="font-weight:800;letter-spacing:0.06em" data-i18n="restTitle">Set Rest Timer</div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" />
+              <circle id="rest-ring-progress" class="ring-progress" cx="110" cy="110" r="96" fill="none" stroke="#34D399" stroke-width="11" stroke-linecap="round" stroke-dasharray="603.185" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center">
+              <div id="rest-display" class="ring-time">01:30</div>
+              <div id="rest-status-text" class="text-xs text-muted" style="font-weight:700;margin-top:4px">Ready</div>
+            </div>
+          </div>
+          <div class="preset-row">
+            <button data-preset="30" class="preset-btn">30s</button>
+            <button data-preset="45" class="preset-btn">45s</button>
+            <button data-preset="60" class="preset-btn">60s</button>
+            <button data-preset="90" class="preset-btn active">90s</button>
+            <button data-preset="120" class="preset-btn">2m</button>
+            <button data-preset="180" class="preset-btn">3m</button>
+          </div>
+          <div class="row w-full" style="justify-content:center">
+            <button id="rest-minus-15" class="btn-ghost">-15s</button>
+            <button id="rest-start-pause" class="btn-primary" style="flex:1;max-width:190px">Start</button>
+            <button id="rest-plus-15" class="btn-ghost">+15s</button>
+          </div>
+          <button id="rest-reset-btn" class="text-xs text-muted" style="background:transparent;font-weight:700" data-i18n="resetTimer">Reset Timer</button>
+        </div>
+
+        <!-- Rep Tempo Pacer -->
+        <div id="timer-panel-rep" class="card stack hidden">
+          <div class="row-between">
+            <div>
+              <div class="text-sm" style="font-weight:800" data-i18n="repPacerTitle">Rep &amp; Set Pacer</div>
+              <div class="text-xs text-muted" data-i18n="repPacerSub">Guided tempo for every rep + auto rest</div>
+            </div>
+            <span id="rep-phase-badge" class="pill">READY</span>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" />
+              <circle id="rep-ring-progress" class="ring-progress" cx="110" cy="110" r="96" fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round" stroke-dasharray="603.185" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center">
+              <div id="rep-phase-cue" class="text-xs text-cyan" style="font-weight:800">GET READY</div>
+              <div id="rep-phase-countdown" class="ring-time" style="font-size:38px">3.0s</div>
+              <div id="rep-counter-label" class="text-xs text-muted" style="font-weight:700">Rep 0 / 10 &bull; Set 1 / 3</div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="eccLabel">Down (s)</label>
+              <input id="rep-ecc-input" type="number" min="1" max="15" value="3" class="w-full" />
+            </div>
+            <div>
+              <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="holdLabel">Hold (s)</label>
+              <input id="rep-hold-input" type="number" min="0" max="15" value="1" class="w-full" />
+            </div>
+            <div>
+              <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="conLabel">Up (s)</label>
+              <input id="rep-con-input" type="number" min="1" max="15" value="1" class="w-full" />
+            </div>
+            <div>
+              <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="repsLabel">Reps</label>
+              <input id="rep-target-reps" type="number" min="1" max="50" value="10" class="w-full" />
+            </div>
+            <div>
+              <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="setsLabel">Sets</label>
+              <input id="rep-target-sets" type="number" min="1" max="20" value="3" class="w-full" />
+            </div>
+            <div>
+              <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="restSecLabel">Rest (s)</label>
+              <input id="rep-rest-sec" type="number" min="5" max="300" value="60" class="w-full" />
+            </div>
+          </div>
+          <div class="row">
+            <button id="rep-start-pause" class="btn-cyan" style="flex:1">Start</button>
+            <button id="rep-reset-btn" class="btn-ghost" data-i18n="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <!-- Stopwatch -->
+        <div id="timer-panel-stopwatch" class="card stack hidden" style="align-items:center">
+          <div class="text-xs" style="color:#818CF8;font-weight:800" data-i18n="swTitle">Hold / Plank Stopwatch</div>
+          <div id="sw-display" class="ring-time" style="padding:16px 0">00:00.0</div>
+          <div class="row w-full" style="max-width:300px">
+            <button id="sw-start-pause" class="btn-indigo" style="flex:1">Start</button>
+            <button id="sw-lap-btn" class="btn-ghost" data-i18n="lapBtn">Lap</button>
+            <button id="sw-reset-btn" class="btn-ghost" data-i18n="resetBtn">Reset</button>
+          </div>
+          <div id="sw-laps" class="stack-sm w-full" style="max-height:150px;overflow-y:auto"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MUSIC PLAYER ==================== -->
+      <section id="view-music" class="stack view-panel hidden">
+        <div class="seg-control two">
+          <button data-music-sub="player" class="music-sub-btn seg-btn active" data-i18n="musicPlayerTab">Player &amp; Beats</button>
+          <button data-music-sub="playlists" class="music-sub-btn seg-btn" data-i18n="musicPlaylistsTab">Playlists &amp; Folder</button>
+        </div>
+
+        <!-- Sub-view A: Player & Beats -->
+        <div id="music-panel-player" class="stack">
+          <div class="card stack">
+            <div class="row-between">
+              <div style="min-width:0;flex:1">
+                <div class="text-sm" style="font-weight:800" data-i18n="gymMusicTitle">Gym Music Player</div>
+                <div id="music-now-playing" class="text-xs text-emerald" style="font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">No track playing</div>
+              </div>
+              <label class="btn-primary btn-label" style="padding:8px 12px;font-size:12px" data-i18n="loadMp3Btn">
+                + Load MP3s
+                <input id="music-file-input" type="file" accept="audio/*" multiple class="hidden" />
+              </label>
+            </div>
+            <div class="stack-sm" style="gap:5px">
+              <input id="music-seek" type="range" min="0" max="100" value="0" />
+              <div class="row-between text-xs text-muted font-mono">
+                <span id="music-cur-time">00:00</span>
+                <span id="music-dur-time">00:00</span>
+              </div>
+            </div>
+            <div class="row" style="justify-content:center; gap:10px">
+              <button id="music-shuffle-btn" class="icon-btn" data-i18n="shuffleBtn">Shuffle</button>
+              <button id="music-prev-btn" class="btn-ghost" style="padding:10px 14px">&laquo;</button>
+              <button id="music-play-btn" class="btn-primary" style="min-width:92px">Play</button>
+              <button id="music-next-btn" class="btn-ghost" style="padding:10px 14px">&raquo;</button>
+              <button id="music-loop-btn" class="icon-btn" data-i18n="loopBtn">Loop</button>
+            </div>
+            <div class="row">
+              <span class="text-xs text-muted" style="font-weight:700;min-width:50px" data-i18n="volumeLabel">Volume</span>
+              <input id="music-vol" type="range" min="0" max="1" step="0.05" value="0.8" />
+            </div>
+          </div>
+
+          <div class="card stack-sm" style="gap:11px">
+            <div class="text-sm" style="font-weight:800" data-i18n="offlineBeatsTitle">Offline Focus Beats</div>
+            <div class="grid-3">
+              <button data-synth="pulse128" class="synth-btn btn-ghost">128 BPM</button>
+              <button data-synth="focus40" class="synth-btn btn-ghost">40 Hz</button>
+              <button data-synth="ambient" class="synth-btn btn-ghost" data-i18n="deepFlowBtn">Deep Flow</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view B: Named Playlists & Folder Location -->
+        <div id="music-panel-playlists" class="card stack hidden">
+          <div class="row-between">
+            <div class="text-sm" style="font-weight:800" data-i18n="savedPlaylistsTitle">Saved Playlists</div>
+            <span id="playlist-count" class="text-xs text-muted">0 tracks</span>
+          </div>
+          <div id="playlist-tabs" class="filter-scroll"></div>
+          <div class="row">
+            <input id="new-playlist-name" type="text" placeholder="New playlist name..." style="flex:1;font-size:12px" />
+            <button id="create-playlist-btn" class="btn-primary" style="padding:8px 12px;font-size:12px" data-i18n="createBtn">+ Create</button>
+          </div>
+          <div class="stat-box stack-sm" style="text-align:start;padding:12px">
+            <div class="stat-label" data-i18n="folderLocLabel">SONG FOLDER LOCATION</div>
+            <div class="row">
+              <input id="folder-path-input" type="text" value="Music/Gym" placeholder="Music/Gym" style="flex:1;font-size:12px" />
+              <button id="scan-folder-btn" class="btn-soft-cyan" style="padding:8px 11px;font-size:11px" data-i18n="scanFolderBtn">Scan Folder</button>
+            </div>
+            <div class="grid-2">
+              <label class="btn-ghost btn-label" style="text-align:center;font-size:11px;padding:8px" data-i18n="pickFolderBtn">
+                + Pick Folder
+                <input id="music-folder-input" type="file" webkitdirectory directory multiple accept="audio/*" class="hidden" />
+              </label>
+              <button id="delete-playlist-btn" class="btn-danger" style="font-size:11px;padding:8px" data-i18n="delPlaylistBtn">Delete Playlist</button>
+            </div>
+          </div>
+          <div id="music-playlist" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: EXERCISES LIBRARY ==================== -->
+      <section id="view-exercises" class="stack view-panel hidden">
+        <div class="row">
+          <input id="library-search" type="text" placeholder="Search exercises..." style="flex:1;font-weight:500" />
+          <button id="library-new-btn" class="btn-primary" style="padding:10px 13px" data-i18n="createBtn">+ Create</button>
+        </div>
+        <div id="muscle-filters" class="filter-scroll"></div>
+        <div id="library-list" class="stack-sm"></div>
+      </section>
+
+      <!-- ==================== TAB 5: PROGRESS (CLEAN 3-SUBTAB LAYOUT) ==================== -->
+      <section id="view-progress" class="stack view-panel hidden">
+        <div class="seg-control">
+          <button data-prog-sub="nutrition" class="prog-sub-btn seg-btn active" data-i18n="progNutTab">Protein &amp; Supps</button>
+          <button data-prog-sub="stats" class="prog-sub-btn seg-btn" data-i18n="progStatsTab">Stats &amp; Plates</button>
+          <button data-prog-sub="settings" class="prog-sub-btn seg-btn" data-i18n="progSetTab">Settings</button>
+        </div>
+
+        <!-- Sub-view 1: Protein & Supplements -->
+        <div id="prog-panel-nutrition" class="stack">
+          <div class="card stack-sm" style="gap:12px">
+            <div class="row-between">
+              <div>
+                <div class="text-sm" style="font-weight:800" data-i18n="proteinTitle">Daily Protein</div>
+                <div id="protein-date-label" class="text-xs text-muted">Today</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <span class="text-xs text-muted" data-i18n="goalLabel">Goal:</span>
+                <input id="protein-goal-input" type="number" min="20" max="500" value="150" style="width:66px;text-align:center;padding:5px 6px;font-size:12px" />
+                <span class="text-xs text-muted">g</span>
+              </div>
+            </div>
+            <div class="stat-box stack-sm" style="gap:7px;text-align:start;padding:12px">
+              <div class="row-between">
+                <div id="protein-total-val" style="font-size:20px;font-weight:900" class="text-emerald">0g</div>
+                <span id="protein-rem-val" class="pill">150g left</span>
+              </div>
+              <div class="goal-track"><div id="protein-goal-bar" class="goal-fill" style="width:0%"></div></div>
+            </div>
+            <div class="preset-row" style="justify-content:flex-start">
+              <button data-quick-protein="10" data-quick-label="Snack" class="preset-btn">+10g</button>
+              <button data-quick-protein="25" data-quick-label="Whey Shake" class="preset-btn">+25g</button>
+              <button data-quick-protein="30" data-quick-label="Meal" class="preset-btn">+30g</button>
+              <button data-quick-protein="40" data-quick-label="High Protein" class="preset-btn">+40g</button>
+            </div>
+            <div class="row">
+              <input id="protein-source-input" type="text" placeholder="Food / shake..." style="flex:1;font-size:12px;font-weight:600" />
+              <input id="protein-grams-input" type="number" min="1" max="300" placeholder="g" style="width:64px;text-align:center;font-size:12px" />
+              <button id="add-protein-btn" class="btn-primary" style="padding:8px 12px;font-size:12px" data-i18n="logBtn">+ Log</button>
+            </div>
+            <div id="protein-log-list" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-sm" style="gap:12px">
+            <div class="row-between">
+              <div class="text-sm" style="font-weight:800" data-i18n="suppsTitle">Daily Supplements</div>
+              <span id="supp-done-badge" class="pill" style="background:var(--emerald-soft);color:#6EE7B7;border-color:rgba(52,211,153,0.35)">0 / 0</span>
+            </div>
+            <div id="supplements-list" class="stack-sm"></div>
+            <div class="row">
+              <input id="new-supp-name" type="text" placeholder="Supplement..." style="flex:1;font-size:12px;font-weight:600" />
+              <input id="new-supp-dose" type="text" placeholder="Dose" style="width:88px;font-size:12px;font-weight:600" />
+              <button id="add-supp-btn" class="btn-soft-cyan" style="padding:8px 11px;font-size:12px" data-i18n="addBtn">+ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view 2: Stats, PRs & Plate Calculator -->
+        <div id="prog-panel-stats" class="stack hidden">
+          <div class="card stack-sm" style="gap:11px">
+            <div class="row-between">
+              <div class="text-sm" style="font-weight:800" data-i18n="plateCalcTitle">Barbell Plate Calculator</div>
+              <span id="plate-unit-badge" class="pill">KG</span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="targetWeightLabel">Target Weight</label>
+                <input id="plate-target-input" type="number" step="2.5" value="80" class="w-full" />
+              </div>
+              <div>
+                <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="barWeightLabel">Barbell Weight</label>
+                <input id="plate-bar-input" type="number" step="2.5" value="20" class="w-full" />
+              </div>
+            </div>
+            <div id="plate-result" class="stat-box" style="text-align:start;padding:12px"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="text-sm" style="font-weight:800" data-i18n="prsTitle">Estimated 1RM &amp; Personal Bests</div>
+            <div id="pr-list" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row-between">
+              <div class="text-sm" style="font-weight:800" data-i18n="historyTitle">Completed Sessions</div>
+              <span id="history-count" class="text-xs text-muted">0</span>
+            </div>
+            <div id="history-list" class="stack-sm"></div>
+          </div>
+        </div>
+
+        <!-- Sub-view 3: Settings & Backup -->
+        <div id="prog-panel-settings" class="card stack hidden">
+          <div class="row-between">
+            <div>
+              <div class="text-sm" style="font-weight:700" data-i18n="unitSettingLabel">Weight Unit</div>
+              <div class="text-xs text-muted" data-i18n="unitSettingSub">Kilograms (KG) or Pounds (LB)</div>
+            </div>
+            <button id="unit-toggle-btn" class="btn-ghost" style="min-width:64px">KG</button>
+          </div>
+          <div class="row-between">
+            <div>
+              <div class="text-sm" style="font-weight:700" data-i18n="soundSettingLabel">Timer Sounds</div>
+              <div class="text-xs text-muted" data-i18n="soundSettingSub">Beeps for rest and rep cues</div>
+            </div>
+            <button id="sound-toggle-btn" class="toggle-switch on"><span class="toggle-knob"></span></button>
+          </div>
+          <div class="row-between">
+            <div>
+              <div class="text-sm" style="font-weight:700" data-i18n="autoRestLabel">Auto-start Rest Timer</div>
+              <div class="text-xs text-muted" data-i18n="autoRestSub">Starts countdown after completing a set</div>
+            </div>
+            <button id="toggle-autorest" class="toggle-switch on"><span class="toggle-knob"></span></button>
+          </div>
+          <div class="row-between">
+            <div>
+              <div class="text-sm" style="font-weight:700" data-i18n="goalMinLabel">Workout Goal (min)</div>
+              <div class="text-xs text-muted" data-i18n="goalMinSub">Session duration progress bar</div>
+            </div>
+            <input id="setting-goal-min" type="number" min="10" max="240" value="60" style="width:74px;text-align:center" />
+          </div>
+          <div class="row-between">
+            <div>
+              <div class="text-sm" style="font-weight:700" data-i18n="wakeLockLabel">Keep Screen Awake</div>
+              <div class="text-xs text-muted" data-i18n="wakeLockSub">Prevents screen sleep during sets</div>
+            </div>
+            <button id="wakelock-btn" class="btn-ghost" style="padding:6px 12px" data-i18n="enableBtn">Enable</button>
+          </div>
+          <div class="grid-2" style="padding-top:6px">
+            <button id="export-data-btn" class="btn-ghost" data-i18n="exportBackupBtn">Export Backup</button>
+            <label class="btn-ghost btn-label" style="text-align:center" data-i18n="importBackupBtn">
+              Import Backup
+              <input id="import-data-input" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Rest Timer Bar -->
+    <div id="floating-rest-bar" class="floating-bar hidden">
+      <div style="min-width:0">
+        <div id="mini-rest-label" class="text-xs text-emerald" style="font-weight:800">Rest Timer</div>
+        <div id="mini-rest-time" class="font-mono" style="font-size:20px;font-weight:800">01:30</div>
+      </div>
+      <div class="row">
+        <button id="mini-plus-15" class="btn-ghost" style="padding:7px 10px">+15s</button>
+        <button id="mini-pause-btn" class="btn-primary" style="padding:7px 12px;font-size:12px">Pause</button>
+        <button id="mini-skip-btn" class="btn-ghost" style="padding:7px 10px">&times;</button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button data-tab="workout" class="nav-btn active">
+        <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h2v11h-2v-11zm9 0h2v11h-2v-11zM3.5 9h3v6h-3V9zm14 0h3v6h-3V9zM8.5 11h7v2h-7v-2z" />
+        </svg>
+        <span data-i18n="navWorkout">Workout</span>
+      </button>
+      <button data-tab="timers" class="nav-btn">
+        <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span data-i18n="navTimers">Timers</span>
+      </button>
+      <button data-tab="music" class="nav-btn">
+        <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19a2 2 0 11-4 0 2 2 0 014 0zm12-3a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span data-i18n="navMusic">Music</span>
+      </button>
+      <button data-tab="exercises" class="nav-btn">
+        <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+        </svg>
+        <span data-i18n="navLibrary">Library</span>
+      </button>
+      <button data-tab="progress" class="nav-btn">
+        <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span data-i18n="navProgress">Progress</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== FULLSCREEN FOCUS MODE ==================== -->
+  <div id="focus-overlay" class="focus-overlay hidden">
+    <div class="row-between">
+      <div class="row">
+        <span class="pill" style="background:var(--indigo-soft);color:#C7D2FE" data-i18n="focusBadge">FOCUS MODE</span>
+        <span id="focus-clock" class="font-mono text-xs text-muted">00:00</span>
+      </div>
+      <button id="exit-focus-btn" class="btn-ghost" style="padding:7px 12px" data-i18n="exitFocusBtn">Exit Focus</button>
+    </div>
+
+    <div class="stack" style="gap:16px; text-align:center">
+      <div>
+        <div id="focus-muscle" class="text-xs text-cyan" style="font-weight:800">CHEST</div>
+        <h2 id="focus-ex-name" style="margin:6px 0 4px;font-size:24px;font-weight:900">Barbell Bench Press</h2>
+        <div id="focus-set-label" class="text-sm text-emerald" style="font-weight:800">Set 1 of 4</div>
+      </div>
+
+      <div id="focus-rest-box" class="card hidden" style="padding:14px;border-color:rgba(52,211,153,0.5)">
+        <div class="text-xs text-emerald" style="font-weight:800" data-i18n="restCountdown">REST COUNTDOWN</div>
+        <div id="focus-rest-time" class="font-mono" style="font-size:36px;font-weight:900;margin:4px 0">01:30</div>
+        <div class="row" style="justify-content:center">
+          <button id="focus-rest-plus" class="btn-ghost">+15s</button>
+          <button id="focus-rest-skip" class="btn-primary" style="padding:8px 16px" data-i18n="skipRestBtn">Skip Rest</button>
+        </div>
+      </div>
+
+      <div class="stack-sm">
+        <div class="focus-stepper">
+          <button id="focus-w-minus" class="step-btn">&minus;</button>
+          <div>
+            <div class="stat-label"><span data-i18n="weightLabel">WEIGHT</span> (<span id="focus-unit">KG</span>)</div>
+            <div id="focus-weight-val" style="font-size:28px;font-weight:900">60</div>
+          </div>
+          <button id="focus-w-plus" class="step-btn">+</button>
+        </div>
+        <div class="focus-stepper">
+          <button id="focus-r-minus" class="step-btn">&minus;</button>
+          <div>
+            <div class="stat-label" data-i18n="repsLabel">REPS</div>
+            <div id="focus-reps-val" style="font-size:28px;font-weight:900">8</div>
+          </div>
+          <button id="focus-r-plus" class="step-btn">+</button>
+        </div>
+      </div>
+
+      <button id="focus-complete-set-btn" class="focus-complete-btn">Complete Set &#10003;</button>
+
+      <div class="grid-2">
+        <button id="focus-prev-ex" class="btn-ghost" data-i18n="prevExBtn">Prev Exercise</button>
+        <button id="focus-next-ex" class="btn-ghost" data-i18n="nextExBtn">Next Exercise</button>
+      </div>
+    </div>
+
+    <div class="card row-between" style="padding:10px 14px">
+      <div style="min-width:0;flex:1">
+        <div class="stat-label" data-i18n="navMusic">MUSIC</div>
+        <div id="focus-music-title" class="text-xs" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Not playing</div>
+      </div>
+      <div class="row">
+        <button id="focus-music-toggle" class="btn-primary" style="padding:7px 13px;font-size:12px">Play</button>
+        <button id="focus-music-next" class="btn-ghost" style="padding:7px 11px">&raquo;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ACCOUNTS ==================== -->
+  <div id="modal-accounts" class="modal-backdrop hidden">
+    <div class="modal-card stack">
+      <div class="row-between">
+        <div class="text-sm" style="font-weight:800" data-i18n="accountsTitle">Accounts &amp; Profiles</div>
+        <button id="close-accounts-modal" class="btn-ghost" style="padding:5px 10px">&times;</button>
+      </div>
+      <div id="accounts-list" class="stack-sm"></div>
+      <div class="row">
+        <input id="new-account-name" type="text" placeholder="New profile name..." style="flex:1;font-size:13px" />
+        <button id="create-account-btn" class="btn-primary" style="padding:9px 14px" data-i18n="addBtn">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT GYM PLAN (.txt) ==================== -->
+  <div id="modal-import-plan" class="modal-backdrop hidden">
+    <div class="modal-card stack">
+      <div class="row-between">
+        <div class="text-sm" style="font-weight:800" data-i18n="importPlanTitle">Import Gym Plan (.txt)</div>
+        <button id="close-import-plan-modal" class="btn-ghost" style="padding:5px 10px">&times;</button>
+      </div>
+      <div class="text-xs text-muted" data-i18n="importPlanHint">
+        Use # Day Name, then: Exercise | Muscle | SetsxReps | Weight | Rest | SS-A (optional superset)
+      </div>
+      <div class="grid-2">
+        <label class="btn-soft-cyan btn-label" style="text-align:center" data-i18n="uploadTxtBtn">
+          Upload .txt
+          <input id="plan-file-input" type="file" accept=".txt,.md,.csv" class="hidden" />
+        </label>
+        <button id="download-sample-plan-btn" class="btn-ghost" data-i18n="downloadSampleBtn">Sample .txt</button>
+      </div>
+      <textarea id="plan-text-input" rows="7" placeholder="# Push Day&#10;Barbell Bench Press | Chest | 4x8 | 60 | 90 | SS-A&#10;Incline Dumbbell Press | Chest | 3x10 | 22.5 | 75 | SS-A"></textarea>
+      <button id="apply-plan-btn" class="btn-primary w-full" data-i18n="applyPlanBtn">Import Plan</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD EXERCISE BY HAND ==================== -->
+  <div id="modal-create-exercise" class="modal-backdrop hidden">
+    <div class="modal-card stack">
+      <div class="row-between">
+        <div class="text-sm" style="font-weight:800" data-i18n="addExModalTitle">Add Exercise By Hand</div>
+        <button id="close-create-modal" class="btn-ghost" style="padding:5px 10px">&times;</button>
+      </div>
+      <div>
+        <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="exNameLabel">Exercise Name</label>
+        <input id="new-ex-name" type="text" placeholder="e.g. Incline Dumbbell Press" class="w-full" />
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="muscleLabel">Muscle Group</label>
+          <select id="new-ex-muscle" class="w-full">
+            <option value="Chest">Chest</option><option value="Back">Back</option><option value="Legs">Legs</option>
+            <option value="Shoulders">Shoulders</option><option value="Arms">Arms</option><option value="Core">Core</option>
+          </select>
+        </div>
+        <div>
+          <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="supersetLabel">Superset</label>
+          <select id="new-ex-superset" class="w-full">
+            <option value="">None</option>
+            <option value="A">Superset A</option>
+            <option value="B">Superset B</option>
+            <option value="C">Superset C</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="setsLabel">Sets</label>
+          <input id="new-ex-sets" type="number" min="1" max="15" value="3" class="w-full" />
+        </div>
+        <div>
+          <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="weightLabel">Weight</label>
+          <input id="new-ex-weight" type="number" min="0" step="2.5" value="20" class="w-full" />
+        </div>
+        <div>
+          <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="repsLabel">Reps</label>
+          <input id="new-ex-reps" type="number" min="1" max="100" value="10" class="w-full" />
+        </div>
+      </div>
+      <div>
+        <label class="stat-label" style="display:block;margin-bottom:4px" data-i18n="restSecLabel">Rest (sec)</label>
+        <input id="new-ex-rest" type="number" min="10" max="600" value="90" class="w-full" />
+      </div>
+      <button id="save-new-ex-btn" class="btn-primary w-full" data-i18n="saveAddBtn">Save &amp; Add</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FINISH WORKOUT ==================== -->
+  <div id="modal-finish-workout" class="modal-backdrop hidden">
+    <div class="modal-card stack" style="text-align:center">
+      <div style="font-size:18px;font-weight:800" data-i18n="workoutDoneTitle">Workout Complete!</div>
+      <div id="finish-summary-text" class="text-xs text-muted"></div>
+      <div id="finish-metrics" class="grid-3"></div>
+      <div class="grid-2">
+        <button id="cancel-finish-btn" class="btn-ghost" data-i18n="keepGoingBtn">Keep Going</button>
+        <button id="confirm-finish-btn" class="btn-primary" data-i18n="saveSessionBtn">Save Session</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <audio id="audio-player" preload="metadata"></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== NATURAL ENGLISH + IDIOMATIC PERSIAN (FARSI) DICTIONARY ====================
+      const I18N = {
+        en: {
+          focusBtn: 'Focus', finishBtn: 'Finish', setsShort: 'sets',
+          addLibrary: '+ Library', addByHand: '+ By Hand', importPlan: 'Import .txt',
+          timerRestTab: 'Set / Rest', timerRepTab: 'Rep Tempo', timerSwTab: 'Stopwatch',
+          restTitle: 'Set Rest Timer', resetTimer: 'Reset Timer',
+          repPacerTitle: 'Rep & Set Pacer', repPacerSub: 'Guided tempo for every rep + auto rest',
+          eccLabel: 'Down (s)', holdLabel: 'Hold (s)', conLabel: 'Up (s)',
+          repsLabel: 'Reps', setsLabel: 'Sets', restSecLabel: 'Rest (s)', resetBtn: 'Reset',
+          swTitle: 'Hold / Plank Stopwatch', lapBtn: 'Lap',
+          musicPlayerTab: 'Player & Beats', musicPlaylistsTab: 'Playlists & Folder',
+          gymMusicTitle: 'Gym Music Player', loadMp3Btn: '+ Load MP3s',
+          shuffleBtn: 'Shuffle', loopBtn: 'Loop', volumeLabel: 'Volume',
+          offlineBeatsTitle: 'Offline Focus Beats', deepFlowBtn: 'Deep Flow',
+          savedPlaylistsTitle: 'Saved Playlists', createBtn: '+ Create',
+          folderLocLabel: 'SONG FOLDER LOCATION', scanFolderBtn: 'Scan Folder',
+          pickFolderBtn: '+ Pick Folder', delPlaylistBtn: 'Delete Playlist',
+          progNutTab: 'Protein & Supps', progStatsTab: 'Stats & Plates', progSetTab: 'Settings',
+          proteinTitle: 'Daily Protein', goalLabel: 'Goal:', logBtn: '+ Log',
+          suppsTitle: 'Daily Supplements', addBtn: '+ Add',
+          plateCalcTitle: 'Barbell Plate Calculator', targetWeightLabel: 'Target Weight', barWeightLabel: 'Barbell Weight',
+          prsTitle: 'Estimated 1RM & Personal Bests', historyTitle: 'Completed Sessions',
+          unitSettingLabel: 'Weight Unit', unitSettingSub: 'Kilograms (KG) or Pounds (LB)',
+          soundSettingLabel: 'Timer Sounds', soundSettingSub: 'Beeps for rest and rep cues',
+          autoRestLabel: 'Auto-start Rest Timer', autoRestSub: 'Starts countdown after completing a set',
+          goalMinLabel: 'Workout Goal (min)', goalMinSub: 'Session duration progress bar',
+          wakeLockLabel: 'Keep Screen Awake', wakeLockSub: 'Prevents screen sleep during sets',
+          enableBtn: 'Enable', activeBtn: 'Active', exportBackupBtn: 'Export Backup', importBackupBtn: 'Import Backup',
+          navWorkout: 'Workout', navTimers: 'Timers', navMusic: 'Music', navLibrary: 'Library', navProgress: 'Progress',
+          focusBadge: 'FOCUS MODE', exitFocusBtn: 'Exit Focus', restCountdown: 'REST COUNTDOWN', skipRestBtn: 'Skip Rest',
+          weightLabel: 'Weight', prevExBtn: 'Prev Exercise', nextExBtn: 'Next Exercise',
+          accountsTitle: 'Accounts & Profiles', importPlanTitle: 'Import Gym Plan (.txt)',
+          importPlanHint: 'Use # Day Name, then: Exercise | Muscle | SetsxReps | Weight | Rest | SS-A (optional)',
+          uploadTxtBtn: 'Upload .txt', downloadSampleBtn: 'Sample .txt', applyPlanBtn: 'Import Plan',
+          addExModalTitle: 'Add Exercise By Hand', exNameLabel: 'Exercise Name', muscleLabel: 'Muscle Group',
+          supersetLabel: 'Superset', saveAddBtn: 'Save & Add', workoutDoneTitle: 'Workout Complete!',
+          keepGoingBtn: 'Keep Going', saveSessionBtn: 'Save Session',
+          start: 'Start', pause: 'Pause', resume: 'Resume', play: 'Play', ready: 'Ready',
+          counting: 'Counting down...', timeUp: 'Time is up!', restDone: 'Rest finished — next set!',
+          addSet: '+ Add Set', startRest: 'Rest', setCol: 'Set', doneCol: 'Done',
+          ssNone: '+ Superset', ssTag: 'Superset', ssNextToast: 'Superset! Go straight to:',
+          leftText: 'left', goalHit: 'Goal Hit!', takenText: 'taken',
+          muscles: { All: 'All', Chest: 'Chest', Back: 'Back', Legs: 'Legs', Shoulders: 'Shoulders', Arms: 'Arms', Core: 'Core' },
+          repCues: { ready: 'GET READY', ecc: 'LOWER / DOWN', hold: 'HOLD', con: 'LIFT / UP', rest: 'SET REST', done: 'DONE!' }
+        },
+        fa: {
+          focusBtn: 'تمرکز', finishBtn: 'پایان', setsShort: 'ست',
+          addLibrary: '+ لیست حرکات', addByHand: '+ حرکت دستی', importPlan: 'ورود برنامه',
+          timerRestTab: 'استراحت ست', timerRepTab: 'ریتم تکرار', timerSwTab: 'کرنومتر',
+          restTitle: 'تایمر استراحت بین ست', resetTimer: 'ریست تایمر',
+          repPacerTitle: 'ریتم‌سنج هر تکرار', repPacerSub: 'زمان‌بندی فاز منفی، مکث و مثبت + استراحت خودکار',
+          eccLabel: 'منفی / پایین (ث)', holdLabel: 'مکث (ث)', conLabel: 'مثبت / بالا (ث)',
+          repsLabel: 'تکرار', setsLabel: 'ست', restSecLabel: 'استراحت (ث)', resetBtn: 'ریست',
+          swTitle: 'کرنومتر (پلانک و مکث)', lapBtn: 'ثبت دور',
+          musicPlayerTab: 'پخش و بیت', musicPlaylistsTab: 'پلی‌لیست و پوشه',
+          gymMusicTitle: 'پخش‌کننده موزیک باشگاه', loadMp3Btn: '+ افزودن آهنگ',
+          shuffleBtn: 'تصادفی', loopBtn: 'تکرار', volumeLabel: 'صدا',
+          offlineBeatsTitle: 'بیت تمرکز آفلاین', deepFlowBtn: 'آرامش عمیق',
+          savedPlaylistsTitle: 'پلی‌لیست‌های ذخیره', createBtn: '+ ساخت',
+          folderLocLabel: 'آدرس پوشه آهنگ‌ها', scanFolderBtn: 'اسکن پوشه',
+          pickFolderBtn: '+ انتخاب پوشه', delPlaylistBtn: 'حذف پلی‌لیست',
+          progNutTab: 'پروتئین و مکمل', progStatsTab: 'رکورد و هالتر', progSetTab: 'تنظیمات',
+          proteinTitle: 'پروتئین روزانه', goalLabel: 'هدف:', logBtn: '+ ثبت',
+          suppsTitle: 'مکمل‌های روزانه', addBtn: '+ افزودن',
+          plateCalcTitle: 'محاسبه‌گر صفحه هالتر', targetWeightLabel: 'وزنه هدف', barWeightLabel: 'وزن میله هالتر',
+          prsTitle: 'رکوردهای شخصی (تخمین 1RM)', historyTitle: 'تمرین‌های ثبت‌شده',
+          unitSettingLabel: 'واحد وزنه‌ها', unitSettingSub: 'کیلوگرم (KG) یا پوند (LB)',
+          soundSettingLabel: 'صدای تایمر', soundSettingSub: 'بوق هشدار پایان استراحت و ریتم',
+          autoRestLabel: 'شروع خودکار استراحت', autoRestSub: 'با تیک زدن هر ست، تایمر استراحت روشن شود',
+          goalMinLabel: 'مدت هدف تمرین (دقیقه)', goalMinSub: 'نوار پیشرفت زمان کل تمرین',
+          wakeLockLabel: 'روشن ماندن صفحه', wakeLockSub: 'جلوگیری از خاموش شدن صفحه حین تمرین',
+          enableBtn: 'فعال‌سازی', activeBtn: 'فعال', exportBackupBtn: 'خروجی بکاپ', importBackupBtn: 'بازیابی بکاپ',
+          navWorkout: 'تمرین', navTimers: 'تایمر', navMusic: 'موزیک', navLibrary: 'حرکات', navProgress: 'پیشرفت',
+          focusBadge: 'حالت تمرکز', exitFocusBtn: 'خروج از تمرکز', restCountdown: 'زمان استراحت', skipRestBtn: 'رد کردن استراحت',
+          weightLabel: 'وزنه', prevExBtn: 'حرکت قبلی', nextExBtn: 'حرکت بعدی',
+          accountsTitle: 'حساب‌ها و پروفایل‌ها', importPlanTitle: 'ورود برنامه تمرینی (.txt)',
+          importPlanHint: 'نام روز را با # بنویسید، سپس: نام حرکت | عضله | ستxتکرار | وزنه | استراحت | SS-A',
+          uploadTxtBtn: 'آپلود فایل .txt', downloadSampleBtn: 'دانلود نمونه', applyPlanBtn: 'ثبت برنامه در پروفایل',
+          addExModalTitle: 'افزودن حرکت به صورت دستی', exNameLabel: 'نام حرکت', muscleLabel: 'عضله هدف',
+          supersetLabel: 'سوپرست', saveAddBtn: 'ذخیره و افزودن', workoutDoneTitle: 'خسته نباشید! تمرین تمام شد',
+          keepGoingBtn: 'ادامه تمرین', saveSessionBtn: 'ثبت جلسه',
+          start: 'شروع', pause: 'توقف', resume: 'ادامه', play: 'پخش', ready: 'آماده',
+          counting: 'در حال شمارش...', timeUp: 'وقت استراحت تمام شد!', restDone: 'استراحت تمام شد — برو برای ست بعدی!',
+          addSet: '+ ست جدید', startRest: 'استراحت', setCol: 'ست', doneCol: 'انجام',
+          ssNone: '+ سوپرست', ssTag: 'سوپرست', ssNextToast: 'سوپرست! بدون مکث برو سراغ:',
+          leftText: 'مانده', goalHit: 'تکمیل شد!', takenText: 'مصرف شده',
+          muscles: { All: 'همه', Chest: 'سینه', Back: 'پشت و زیربغل', Legs: 'پا', Shoulders: 'سرشانه', Arms: 'بازو', Core: 'شکم و کُر' },
+          repCues: { ready: 'آماده باش', ecc: 'پایین ببر (منفی)', hold: 'مکث کن', con: 'بالا بیار (مثبت)', rest: 'استراحت بین ست', done: 'تمام شد!' }
+        }
+      };
+
+      const FA_NAMES = {
+        'Barbell Bench Press': 'پرس سینه هالتر',
+        'Incline Dumbbell Press': 'پرس بالاسینه دمبل',
+        'Overhead Shoulder Press': 'سرشانه هالتر ایستاده',
+        'Lateral Raises': 'نشر جانب دمبل',
+        'Cable Tricep Pushdown': 'پشت بازو سیم‌کش',
+        'Pull-Ups / Lat Pulldown': 'بارفیکس / لت سیم‌کش',
+        'Seated Cable Row': 'قایقی سیم‌کش',
+        'Face Pulls': 'فیس‌پول (پشت سرشانه)',
+        'EZ-Bar Bicep Curl': 'جلو بازو هالتر EZ',
+        'Barbell Back Squat': 'اسکوات هالتر',
+        'Romanian Deadlift': 'ددلیفت رومانیایی',
+        'Leg Press': 'پرس پا دستگاه',
+        'Weighted Plank / Cable Crunch': 'پلانک / کرانچ سیم‌کش',
+        'Push Day (Chest & Shoulders)': 'روز پوش (سینه و سرشانه)',
+        'Pull Day (Back & Biceps)': 'روز پول (پشت و جلو بازو)',
+        'Leg Day (Quads & Hamstrings)': 'روز پا (چهارسر و همسترینگ)',
+        'Creatine Monohydrate': 'کراتین مونوهیدرات',
+        'Whey Protein': 'پروتئین وی',
+        'Vitamin D3': 'ویتامین D3',
+        'Omega-3 Fish Oil': 'امگا ۳',
+        'Pre-Workout': 'پمپ (پری‌ورک‌اوت)'
+      };
+
+      const STORE_KEY = 'ironpulse_multi_v2';
+      const AVATAR_COLORS = ['#34D399', '#38BDF8', '#A78BFA', '#FBBF24', '#FB7185', '#2DD4BF'];
+
+      const DEFAULT_EXERCISES = [
+        { id: 'ex-bench', name: 'Barbell Bench Press', muscle: 'Chest', defaultRest: 90, defaultWeight: 60, defaultReps: 8, defaultSets: 4 },
+        { id: 'ex-incline-db', name: 'Incline Dumbbell Press', muscle: 'Chest', defaultRest: 75, defaultWeight: 22.5, defaultReps: 10, defaultSets: 3 },
+        { id: 'ex-ohp', name: 'Overhead Shoulder Press', muscle: 'Shoulders', defaultRest: 90, defaultWeight: 40, defaultReps: 8, defaultSets: 3 },
+        { id: 'ex-lat-raise', name: 'Lateral Raises', muscle: 'Shoulders', defaultRest: 60, defaultWeight: 10, defaultReps: 12, defaultSets: 3 },
+        { id: 'ex-tricep-push', name: 'Cable Tricep Pushdown', muscle: 'Arms', defaultRest: 60, defaultWeight: 25, defaultReps: 12, defaultSets: 3 },
+        { id: 'ex-pullup', name: 'Pull-Ups / Lat Pulldown', muscle: 'Back', defaultRest: 90, defaultWeight: 55, defaultReps: 10, defaultSets: 4 },
+        { id: 'ex-row', name: 'Seated Cable Row', muscle: 'Back', defaultRest: 75, defaultWeight: 50, defaultReps: 10, defaultSets: 3 },
+        { id: 'ex-facepull', name: 'Face Pulls', muscle: 'Shoulders', defaultRest: 60, defaultWeight: 20, defaultReps: 15, defaultSets: 3 },
+        { id: 'ex-bicep-curl', name: 'EZ-Bar Bicep Curl', muscle: 'Arms', defaultRest: 60, defaultWeight: 25, defaultReps: 12, defaultSets: 3 },
+        { id: 'ex-squat', name: 'Barbell Back Squat', muscle: 'Legs', defaultRest: 120, defaultWeight: 80, defaultReps: 6, defaultSets: 4 },
+        { id: 'ex-rdl', name: 'Romanian Deadlift', muscle: 'Legs', defaultRest: 90, defaultWeight: 70, defaultReps: 8, defaultSets: 3 },
+        { id: 'ex-leg-press', name: 'Leg Press', muscle: 'Legs', defaultRest: 90, defaultWeight: 120, defaultReps: 10, defaultSets: 3 },
+        { id: 'ex-plank', name: 'Weighted Plank / Cable Crunch', muscle: 'Core', defaultRest: 60, defaultWeight: 30, defaultReps: 15, defaultSets: 3 }
+      ];
+
+      function makeSets(count, weight, reps) {
+        return Array.from({ length: count }, () => ({
+          id: 's-' + Math.random().toString(36).slice(2, 9), weight, reps, done: false
+        }));
+      }
+
+      function buildDefaultRoutines() {
+        const byId = Object.fromEntries(DEFAULT_EXERCISES.map(e => [e.id, e]));
+        const mapEx = (ids, ssMap = {}) => ids.map(id => {
+          const e = byId[id];
+          return { uid: 'w-' + Math.random().toString(36).slice(2, 9), exerciseId: e.id, name: e.name, muscle: e.muscle, restSec: e.defaultRest, superset: ssMap[id] || '', sets: makeSets(e.defaultSets, e.defaultWeight, e.defaultReps) };
+        });
+        return [
+          { id: 'r-push', name: 'Push Day (Chest & Shoulders)', exercises: mapEx(['ex-bench', 'ex-incline-db', 'ex-ohp', 'ex-tricep-push']) },
+          { id: 'r-pull', name: 'Pull Day (Back & Biceps)', exercises: mapEx(['ex-pullup', 'ex-row', 'ex-facepull', 'ex-bicep-curl']) },
+          { id: 'r-legs', name: 'Leg Day (Quads & Hamstrings)', exercises: mapEx(['ex-squat', 'ex-rdl', 'ex-leg-press', 'ex-plank']) }
+        ];
+      }
+
+      function createAccountData() {
+        return {
+          unit: 'kg', sound: true, autoRest: true, workoutGoalMin: 60, lang: 'en',
+          activeRoutineId: 'r-push',
+          library: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+          routines: buildDefaultRoutines(),
+          history: [],
+          prs: {},
+          nutrition: {
+            proteinGoal: 150,
+            lastDate: new Date().toISOString().slice(0, 10),
+            proteinLogs: [],
+            supplements: [
+              { id: 'sup-1', name: 'Creatine Monohydrate', dose: '5g', taken: false },
+              { id: 'sup-2', name: 'Whey Protein', dose: '1 scoop', taken: false },
+              { id: 'sup-3', name: 'Vitamin D3', dose: '2000 IU', taken: false },
+              { id: 'sup-4', name: 'Omega-3 Fish Oil', dose: '1000 mg', taken: false },
+              { id: 'sup-5', name: 'Pre-Workout', dose: '1 scoop', taken: false }
+            ]
+          }
+        };
+      }
+
+      function loadRootStore() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.accounts && parsed.activeAccountId && parsed.accounts[parsed.activeAccountId]) return parsed;
+          }
+        } catch (e) {}
+        const defId = 'acc-default';
+        return {
+          activeAccountId: defId,
+          accounts: { [defId]: { id: defId, name: 'My Profile', color: AVATAR_COLORS[0], data: createAccountData() } }
+        };
+      }
+
+      let root = loadRootStore();
+      let activeTab = 'workout', selectedMuscleFilter = 'All';
+      const getAccount = () => root.accounts[root.activeAccountId];
+      const getState = () => getAccount().data;
+      const getLang = () => getState().lang === 'fa' ? 'fa' : 'en';
+      const t = (key) => (I18N[getLang()] && I18N[getLang()][key]) || I18N.en[key] || key;
+      const dispName = (name) => (getLang() === 'fa' && FA_NAMES[name]) ? FA_NAMES[name] : name;
+      const dispMuscle = (m) => (I18N[getLang()].muscles && I18N[getLang()].muscles[m]) || m;
+      function saveRoot() { try { localStorage.setItem(STORE_KEY, JSON.stringify(root)); } catch (e) {} }
+
+      function applyLanguage() {
+        const lang = getLang();
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        document.getElementById('lang-toggle-btn').textContent = lang === 'fa' ? 'EN' : 'فا';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.dataset.i18n;
+          if (I18N[lang][k]) {
+            if (el.tagName === 'LABEL' && el.querySelector('input')) {
+              const inp = el.querySelector('input');
+              el.childNodes[0].textContent = I18N[lang][k] + ' ';
+              if (!el.contains(inp)) el.appendChild(inp);
+            } else {
+              el.textContent = I18N[lang][k];
+            }
+          }
+        });
+        document.getElementById('library-search').placeholder = lang === 'fa' ? 'جستجوی حرکت...' : 'Search exercises...';
+        document.getElementById('new-playlist-name').placeholder = lang === 'fa' ? 'نام پلی‌لیست جدید...' : 'New playlist name...';
+        document.getElementById('protein-source-input').placeholder = lang === 'fa' ? 'وعده یا شیک پروتئین...' : 'Food / shake...';
+        document.getElementById('new-supp-name').placeholder = lang === 'fa' ? 'نام مکمل (مثلاً منیزیم)...' : 'Supplement...';
+        document.getElementById('new-supp-dose').placeholder = lang === 'fa' ? 'دوز' : 'Dose';
+        document.getElementById('new-account-name').placeholder = lang === 'fa' ? 'نام پروفایل جدید...' : 'New profile name...';
+      }
+
+      document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+        const st = getState();
+        st.lang = st.lang === 'fa' ? 'en' : 'fa';
+        saveRoot();
+        refreshAllUI();
+        showToast(st.lang === 'fa' ? 'زبان به فارسی تغییر کرد' : 'Switched to English');
+      });
+
+      // ==================== AUDIO & VIBRATION ====================
+      let audioCtx = null;
+      function ensureAudioCtx() {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function playTone(freq, dur, type = 'sine', vol = 0.15) {
+        if (!getState().sound) return;
+        try {
+          const ctx = ensureAudioCtx(); if (!ctx) return;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime);
+          g.gain.setValueAtTime(vol, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+        } catch (e) {}
+      }
+      function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.remove('hidden');
+        clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      // ==================== ACCOUNTS ====================
+      function renderAccountHeader() {
+        const acc = getAccount();
+        const initials = acc.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'ME';
+        const av = document.getElementById('account-avatar');
+        av.textContent = initials; av.style.background = acc.color || '#34D399';
+        document.getElementById('account-name-label').textContent = acc.name;
+      }
+      function renderAccountsModal() {
+        const all = Object.values(root.accounts);
+        document.getElementById('accounts-list').innerHTML = all.map(acc => {
+          const active = acc.id === root.activeAccountId;
+          const ini = acc.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'U';
+          return `
+            <div class="track-item ${active ? 'active' : ''}">
+              <div class="row" style="min-width:0;flex:1">
+                <span class="avatar-dot" style="background:${acc.color};flex-shrink:0">${ini}</span>
+                <div style="min-width:0">
+                  <div class="text-sm" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${acc.name}</div>
+                  <div class="text-xs text-muted">${acc.data.routines.length} &bull; ${acc.data.history.length}</div>
+                </div>
+              </div>
+              <div class="row">
+                ${active ? `<span class="pill" style="background:var(--emerald-soft);color:#6EE7B7">${t('activeBtn')}</span>` : `<button data-switch-acc="${acc.id}" class="btn-primary" style="padding:6px 11px;font-size:11px">Switch</button>`}
+                ${all.length > 1 ? `<button data-del-acc="${acc.id}" class="btn-danger" style="padding:6px 9px;font-size:11px">&times;</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const accModal = document.getElementById('modal-accounts');
+      document.getElementById('account-btn').addEventListener('click', () => { renderAccountsModal(); accModal.classList.remove('hidden'); });
+      document.getElementById('close-accounts-modal').addEventListener('click', () => accModal.classList.add('hidden'));
+      document.getElementById('create-account-btn').addEventListener('click', () => {
+        const inp = document.getElementById('new-account-name'), name = inp.value.trim();
+        if (!name) return;
+        const id = 'acc-' + Date.now();
+        const data = createAccountData(); data.lang = getLang();
+        root.accounts[id] = { id, name, color: AVATAR_COLORS[Object.keys(root.accounts).length % AVATAR_COLORS.length], data };
+        root.activeAccountId = id; inp.value = ''; saveRoot(); refreshAllUI(); renderAccountsModal(); showToast(name);
+      });
+      document.getElementById('accounts-list').addEventListener('click', e => {
+        const sw = e.target.closest('button[data-switch-acc]');
+        if (sw) { root.activeAccountId = sw.dataset.switchAcc; saveRoot(); refreshAllUI(); accModal.classList.add('hidden'); return; }
+        const del = e.target.closest('button[data-del-acc]');
+        if (del && Object.keys(root.accounts).length > 1) {
+          delete root.accounts[del.dataset.delAcc];
+          if (!root.accounts[root.activeAccountId]) root.activeAccountId = Object.keys(root.accounts)[0];
+          saveRoot(); refreshAllUI(); renderAccountsModal();
+        }
+      });
+
+      // ==================== WAKE LOCK ====================
+      let wakeLock = null;
+      document.getElementById('wakelock-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('wakelock-btn');
+        if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; btn.textContent = t('enableBtn'); }
+        else {
+          try {
+            if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); btn.textContent = t('activeBtn'); showToast(t('wakeLockLabel')); }
+            else showToast('Android Chrome / APK');
+          } catch (e) { showToast('Unavailable'); }
+        }
+      });
+
+      // ==================== WORKOUT TIMER ====================
+      let sessionRunning = false, sessionSeconds = 0, sessionInterval = null, goalAlerted = false;
+      function updateSessionClockUI() {
+        const st = getState(), goalSec = Math.max(60, (st.workoutGoalMin || 60) * 60);
+        const ts = formatMMSS(sessionSeconds);
+        document.getElementById('session-clock').textContent = ts;
+        document.getElementById('focus-clock').textContent = ts;
+        document.getElementById('session-goal-label').textContent = `/ ${st.workoutGoalMin || 60}m`;
+        document.getElementById('session-dot').style.background = sessionRunning ? '#34D399' : '#64748B';
+        document.getElementById('session-timer-toggle').textContent = sessionRunning ? t('pause') : (sessionSeconds > 0 ? t('resume') : t('start'));
+        document.getElementById('session-goal-bar').style.width = Math.min(100, (sessionSeconds / goalSec) * 100).toFixed(1) + '%';
+      }
+      function startSessionClock() {
+        if (sessionRunning) return;
+        sessionRunning = true; clearInterval(sessionInterval);
+        sessionInterval = setInterval(() => {
+          sessionSeconds++;
+          if (!goalAlerted && sessionSeconds >= Math.max(60, (getState().workoutGoalMin || 60) * 60)) {
+            goalAlerted = true; playTone(880, 0.25); vibrate([120, 80, 120]); showToast(t('goalHit'));
+          }
+          updateSessionClockUI();
+        }, 1000);
+        updateSessionClockUI();
+      }
+      document.getElementById('session-timer-toggle').addEventListener('click', () => {
+        if (sessionRunning) { sessionRunning = false; clearInterval(sessionInterval); updateSessionClockUI(); }
+        else startSessionClock();
+      });
+      document.getElementById('session-timer-reset').addEventListener('click', () => {
+        sessionRunning = false; clearInterval(sessionInterval); sessionSeconds = 0; goalAlerted = false; updateSessionClockUI();
+      });
+
+      // ==================== REST TIMER ====================
+      const CIRC = 2 * Math.PI * 96;
+      let restTotal = 90, restRemaining = 90, restRunning = false, restInterval = null, restLabel = '';
+      function updateRestUI() {
+        const ts = formatMMSS(restRemaining);
+        document.getElementById('rest-display').textContent = ts;
+        document.getElementById('mini-rest-time').textContent = ts;
+        document.getElementById('focus-rest-time').textContent = ts;
+        const lbl = restLabel || t('restTitle');
+        document.getElementById('rest-timer-label').textContent = lbl;
+        document.getElementById('mini-rest-label').textContent = lbl;
+        const ring = document.getElementById('rest-ring-progress');
+        ring.style.strokeDashoffset = (CIRC * (1 - (restTotal > 0 ? Math.max(0, restRemaining / restTotal) : 0))).toFixed(2);
+        ring.setAttribute('stroke', restRemaining <= 10 && restRunning ? '#FBBF24' : '#34D399');
+        document.getElementById('rest-start-pause').textContent = restRunning ? t('pause') : (restRemaining < restTotal && restRemaining > 0 ? t('resume') : t('start'));
+        document.getElementById('mini-pause-btn').textContent = restRunning ? t('pause') : t('resume');
+        document.getElementById('rest-status-text').textContent = restRunning ? t('counting') : (restRemaining === 0 ? t('timeUp') : t('ready'));
+        const isActive = restRunning || (restRemaining > 0 && restRemaining < restTotal);
+        document.getElementById('floating-rest-bar').classList.toggle('hidden', !isActive || activeTab === 'timers' || !document.getElementById('focus-overlay').classList.contains('hidden'));
+        document.getElementById('focus-rest-box').classList.toggle('hidden', !isActive);
+      }
+      function startRestTimer(sec, label) {
+        if (typeof sec === 'number') { restTotal = Math.max(5, sec); restRemaining = restTotal; }
+        if (label !== undefined) restLabel = label;
+        if (restRemaining <= 0) restRemaining = restTotal;
+        restRunning = true; clearInterval(restInterval);
+        restInterval = setInterval(() => {
+          restRemaining--;
+          if (restRemaining <= 3 && restRemaining > 0) { playTone(660, 0.12, 'triangle'); vibrate(40); }
+          if (restRemaining <= 0) {
+            restRemaining = 0; restRunning = false; clearInterval(restInterval);
+            playTone(880, 0.25); setTimeout(() => playTone(1174, 0.35), 180); vibrate([120, 80, 180]);
+            showToast(t('restDone'));
+          }
+          updateRestUI();
+        }, 1000);
+        updateRestUI();
+      }
+      function pauseRestTimer() { restRunning = false; clearInterval(restInterval); updateRestUI(); }
+      function resetRestTimer() { restRunning = false; clearInterval(restInterval); restRemaining = restTotal; updateRestUI(); }
+      function adjustRest(d) { restRemaining = Math.max(5, restRemaining + d); if (restRemaining > restTotal) restTotal = restRemaining; updateRestUI(); }
+      document.getElementById('rest-start-pause').addEventListener('click', () => restRunning ? pauseRestTimer() : startRestTimer());
+      document.getElementById('rest-reset-btn').addEventListener('click', resetRestTimer);
+      document.getElementById('rest-plus-15').addEventListener('click', () => adjustRest(15));
+      document.getElementById('rest-minus-15').addEventListener('click', () => adjustRest(-15));
+      document.getElementById('mini-plus-15').addEventListener('click', () => adjustRest(15));
+      document.getElementById('mini-pause-btn').addEventListener('click', () => restRunning ? pauseRestTimer() : startRestTimer());
+      document.getElementById('mini-skip-btn').addEventListener('click', resetRestTimer);
+      document.getElementById('focus-rest-plus').addEventListener('click', () => adjustRest(15));
+      document.getElementById('focus-rest-skip').addEventListener('click', resetRestTimer);
+      document.querySelectorAll('.preset-btn[data-preset]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn[data-preset]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        const s = parseInt(b.dataset.preset, 10); restLabel = ''; restTotal = s; restRemaining = s;
+        if (restRunning) startRestTimer(s, ''); else updateRestUI();
+      }));
+
+      // ==================== REP TEMPO PACER ====================
+      let repRunning = false, repInterval = null, repState = { phase: 'ready', dur: 3, rem: 3, rep: 0, set: 1 };
+      function getRepCfg() {
+        return {
+          ecc: Math.max(1, parseFloat(document.getElementById('rep-ecc-input').value) || 3),
+          hold: Math.max(0, parseFloat(document.getElementById('rep-hold-input').value) || 0),
+          con: Math.max(1, parseFloat(document.getElementById('rep-con-input').value) || 1),
+          reps: Math.max(1, parseInt(document.getElementById('rep-target-reps').value, 10) || 10),
+          sets: Math.max(1, parseInt(document.getElementById('rep-target-sets').value, 10) || 3),
+          rest: Math.max(5, parseInt(document.getElementById('rep-rest-sec').value, 10) || 60)
+        };
+      }
+      function updateRepUI() {
+        const cfg = getRepCfg(), cues = I18N[getLang()].repCues;
+        const colors = { ready: '#38BDF8', ecc: '#38BDF8', hold: '#FBBF24', con: '#34D399', rest: '#818CF8', done: '#34D399' };
+        const col = colors[repState.phase] || '#38BDF8';
+        const cueEl = document.getElementById('rep-phase-cue');
+        cueEl.textContent = cues[repState.phase] || cues.ready; cueEl.style.color = col;
+        document.getElementById('rep-phase-badge').textContent = cues[repState.phase] || cues.ready;
+        document.getElementById('rep-phase-countdown').textContent = repState.phase === 'rest' ? formatMMSS(Math.ceil(repState.rem)) : repState.rem.toFixed(1) + 's';
+        document.getElementById('rep-counter-label').textContent = `${t('repsLabel')} ${Math.min(repState.rep, cfg.reps)}/${cfg.reps} • ${t('setsLabel')} ${Math.min(repState.set, cfg.sets)}/${cfg.sets}`;
+        const ring = document.getElementById('rep-ring-progress');
+        ring.style.strokeDashoffset = (CIRC * (1 - (repState.dur > 0 ? repState.rem / repState.dur : 1))).toFixed(2);
+        ring.setAttribute('stroke', col);
+        document.getElementById('rep-start-pause').textContent = repRunning ? t('pause') : (repState.phase === 'ready' || repState.phase === 'done' ? t('start') : t('resume'));
+      }
+      function nextRepPhase() {
+        const cfg = getRepCfg();
+        if (repState.phase === 'ecc') {
+          if (cfg.hold > 0) { repState.phase = 'hold'; repState.dur = repState.rem = cfg.hold; playTone(520, 0.1, 'triangle'); }
+          else { repState.phase = 'con'; repState.dur = repState.rem = cfg.con; playTone(780, 0.12); }
+        } else if (repState.phase === 'hold') { repState.phase = 'con'; repState.dur = repState.rem = cfg.con; playTone(780, 0.12); }
+        else if (repState.phase === 'con') {
+          if (repState.rep < cfg.reps) { repState.rep++; repState.phase = 'ecc'; repState.dur = repState.rem = cfg.ecc; playTone(440, 0.1); }
+          else if (repState.set < cfg.sets) { repState.phase = 'rest'; repState.dur = repState.rem = cfg.rest; playTone(980, 0.25); vibrate([100, 60, 100]); }
+          else { repState.phase = 'done'; repState.dur = 1; repState.rem = 0; repRunning = false; clearInterval(repInterval); playTone(1046, 0.35); vibrate([150, 80, 200]); }
+        } else if (repState.phase === 'rest') { repState.set++; repState.rep = 1; repState.phase = 'ecc'; repState.dur = repState.rem = cfg.ecc; playTone(660, 0.18); vibrate(80); }
+      }
+      function resetRepPacer() { repRunning = false; clearInterval(repInterval); const cfg = getRepCfg(); repState = { phase: 'ready', dur: cfg.ecc, rem: cfg.ecc, rep: 0, set: 1 }; updateRepUI(); }
+      document.getElementById('rep-start-pause').addEventListener('click', () => {
+        if (repRunning) { repRunning = false; clearInterval(repInterval); updateRepUI(); return; }
+        const cfg = getRepCfg();
+        if (repState.phase === 'ready' || repState.phase === 'done') { repState = { phase: 'ecc', dur: cfg.ecc, rem: cfg.ecc, rep: 1, set: 1 }; playTone(440, 0.12); }
+        repRunning = true; clearInterval(repInterval);
+        repInterval = setInterval(() => { repState.rem = Math.max(0, +(repState.rem - 0.1).toFixed(2)); if (repState.rem <= 0) nextRepPhase(); updateRepUI(); }, 100);
+        updateRepUI();
+      });
+      document.getElementById('rep-reset-btn').addEventListener('click', resetRepPacer);
+
+      // ==================== STOPWATCH ====================
+      let swRunning = false, swMs = 0, swLast = 0, swInt = null, swLaps = [];
+      const fmtSW = ms => { const ten = Math.floor(ms / 100), s = Math.floor(ten / 10); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.${ten % 10}`; };
+      function updateSW() {
+        document.getElementById('sw-display').textContent = fmtSW(swMs);
+        document.getElementById('sw-start-pause').textContent = swRunning ? t('pause') : (swMs > 0 ? t('resume') : t('start'));
+        document.getElementById('sw-laps').innerHTML = swLaps.map((l, i) => `<div class="stat-box row-between" style="padding:8px 12px"><span class="text-xs text-muted">#${swLaps.length - i}</span><span class="font-mono text-xs" style="color:#A5B4FC;font-weight:800">${fmtSW(l)}</span></div>`).join('');
+      }
+      document.getElementById('sw-start-pause').addEventListener('click', () => {
+        if (swRunning) { swRunning = false; clearInterval(swInt); }
+        else { swRunning = true; swLast = Date.now(); clearInterval(swInt); swInt = setInterval(() => { const n = Date.now(); swMs += n - swLast; swLast = n; updateSW(); }, 100); }
+        updateSW();
+      });
+      document.getElementById('sw-lap-btn').addEventListener('click', () => { if (swMs > 0) { swLaps.unshift(swMs); updateSW(); } });
+      document.getElementById('sw-reset-btn').addEventListener('click', () => { swRunning = false; clearInterval(swInt); swMs = 0; swLaps = []; updateSW(); });
+      document.querySelectorAll('.seg-btn[data-timer-mode]').forEach(b => b.addEventListener('click', () => {
+        const m = b.dataset.timerMode;
+        document.querySelectorAll('.seg-btn[data-timer-mode]').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('timer-panel-rest').classList.toggle('hidden', m !== 'rest');
+        document.getElementById('timer-panel-rep').classList.toggle('hidden', m !== 'rep');
+        document.getElementById('timer-panel-stopwatch').classList.toggle('hidden', m !== 'stopwatch');
+      }));
+
+      // ==================== MUSIC PLAYER (PLAYLISTS + INDEXEDDB + ANDROID FOLDER + SYNTH) ====================
+      const audioEl = document.getElementById('audio-player');
+      const PLAYLIST_META_KEY = 'ironpulse_playlists_v1';
+      let playlistsMeta = (() => {
+        try { const r = localStorage.getItem(PLAYLIST_META_KEY); if (r) { const p = JSON.parse(r); if (p && Array.isArray(p.lists) && p.lists.length) return p; } } catch (e) {}
+        return { activeId: 'pl-gym', lists: [{ id: 'pl-gym', name: 'Gym Mix', folderPath: 'Music/Gym', tracks: [] }] };
+      })();
+      const savePlaylistsMeta = () => { try { localStorage.setItem(PLAYLIST_META_KEY, JSON.stringify(playlistsMeta)); } catch (e) {} };
+      const getActivePlaylistObj = () => playlistsMeta.lists.find(l => l.id === playlistsMeta.activeId) || playlistsMeta.lists[0];
+
+      let audioDB = null;
+      function openAudioDB() {
+        return new Promise(res => {
+          try {
+            if (!window.indexedDB) { res(null); return; }
+            const req = indexedDB.open('ironpulse_audio_db', 1);
+            req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains('tracks')) e.target.result.createObjectStore('tracks', { keyPath: 'id' }); };
+            req.onsuccess = e => { audioDB = e.target.result; res(audioDB); };
+            req.onerror = () => res(null);
+          } catch (e) { res(null); }
+        });
+      }
+      const idbPutTrack = (id, blob) => new Promise(res => { if (!audioDB) { res(false); return; } try { const tx = audioDB.transaction('tracks', 'readwrite'); tx.objectStore('tracks').put({ id, blob }); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (e) { res(false); } });
+      const idbGetTrack = id => new Promise(res => { if (!audioDB) { res(null); return; } try { const tx = audioDB.transaction('tracks', 'readonly'); const rq = tx.objectStore('tracks').get(id); rq.onsuccess = () => res(rq.result ? rq.result.blob : null); rq.onerror = () => res(null); } catch (e) { res(null); } });
+      const idbDeleteTrack = id => { try { if (audioDB) audioDB.transaction('tracks', 'readwrite').objectStore('tracks').delete(id); } catch (e) {} };
+
+      let playlist = [], trackIdx = -1, shuffleOn = false, loopOn = false, activeSynth = null, synthNodes = [], synthInt = null;
+      function stopSynth() {
+        clearInterval(synthInt); synthInt = null;
+        synthNodes.forEach(n => { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+        synthNodes = []; activeSynth = null;
+        document.querySelectorAll('.synth-btn').forEach(b => { b.style.borderColor = ''; b.style.color = ''; });
+      }
+      function startSynth(mode) {
+        if (activeSynth === mode) { stopSynth(); updateMusicUI(); return; }
+        audioEl.pause(); stopSynth();
+        const ctx = ensureAudioCtx(); if (!ctx) return;
+        activeSynth = mode;
+        const master = ctx.createGain(); master.gain.value = (parseFloat(document.getElementById('music-vol').value) || 0.7) * 0.24;
+        master.connect(ctx.destination); synthNodes.push(master);
+        if (mode === 'focus40') {
+          const oL = ctx.createOscillator(), oR = ctx.createOscillator();
+          oL.frequency.value = 200; oR.frequency.value = 240; oL.connect(master); oR.connect(master); oL.start(); oR.start(); synthNodes.push(oL, oR);
+        } else if (mode === 'ambient') {
+          [110, 164.81, 220, 277.18].forEach(f => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.value = 0.22; o.connect(g); g.connect(master); o.start(); synthNodes.push(o, g); });
+        } else if (mode === 'pulse128') {
+          let step = 0;
+          synthInt = setInterval(() => {
+            if (!activeSynth) return;
+            const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = step % 4 === 0 ? 'sine' : 'triangle';
+            o.frequency.setValueAtTime(step % 4 === 0 ? 110 : 55, now); o.frequency.exponentialRampToValueAtTime(36, now + 0.12);
+            g.gain.setValueAtTime(step % 4 === 0 ? 0.9 : 0.45, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.15); step++;
+          }, 468);
+        }
+        document.querySelectorAll('.synth-btn').forEach(b => { const on = b.dataset.synth === mode; b.style.borderColor = on ? '#34D399' : ''; b.style.color = on ? '#6EE7B7' : ''; });
+        updateMusicUI();
+      }
+      document.querySelectorAll('.synth-btn').forEach(b => b.addEventListener('click', () => startSynth(b.dataset.synth)));
+
+      async function hydrateActivePlaylist() {
+        const pl = getActivePlaylistObj();
+        document.getElementById('folder-path-input').value = pl.folderPath || 'Music/Gym';
+        const hydrated = [];
+        for (const tr of pl.tracks) {
+          let url = tr.url || tr.nativeUri || '';
+          if (!url) { const blob = await idbGetTrack(tr.id); if (blob) url = URL.createObjectURL(blob); }
+          if (url) hydrated.push({ id: tr.id, name: tr.name, url, nativeUri: tr.nativeUri || '' });
+        }
+        playlist = hydrated;
+        if (trackIdx >= playlist.length) trackIdx = playlist.length ? 0 : -1;
+        updateMusicUI();
+      }
+      function updateMusicUI() {
+        const plObj = getActivePlaylistObj();
+        document.getElementById('playlist-tabs').innerHTML = playlistsMeta.lists.map(l => `<button data-select-pl="${l.id}" class="filter-pill ${l.id === plObj.id ? 'active' : ''}">${l.name} (${l.tracks.length})</button>`).join('');
+        const playing = !audioEl.paused || !!activeSynth;
+        const sNames = { pulse128: '128 BPM Pulse', focus40: '40 Hz Focus', ambient: 'Deep Flow' };
+        let title = activeSynth ? sNames[activeSynth] : (trackIdx >= 0 && playlist[trackIdx] ? playlist[trackIdx].name : '—');
+        document.getElementById('music-now-playing').textContent = title;
+        document.getElementById('focus-music-title').textContent = title;
+        document.getElementById('music-play-btn').textContent = playing ? t('pause') : t('play');
+        document.getElementById('focus-music-toggle').textContent = playing ? t('pause') : t('play');
+        document.getElementById('playlist-count').textContent = `${playlist.length}`;
+        const listEl = document.getElementById('music-playlist');
+        listEl.innerHTML = playlist.length ? playlist.map((tr, i) => `
+          <div class="track-item ${i === trackIdx && !activeSynth ? 'active' : ''}" data-play-idx="${i}" style="cursor:pointer">
+            <div class="text-xs" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">${i + 1}. ${tr.name}</div>
+            <button data-remove-track="${tr.id}" class="del-set-btn">&times;</button>
+          </div>
+        `).join('') : `<div class="text-xs text-muted">${getLang() === 'fa' ? 'پلی‌لیست خالی است. آهنگ یا پوشه اضافه کنید.' : 'Empty playlist. Add MP3s or scan a folder.'}</div>`;
+      }
+      function playTrack(idx) {
+        if (!playlist.length) { startSynth('pulse128'); return; }
+        stopSynth(); trackIdx = (idx + playlist.length) % playlist.length;
+        audioEl.src = playlist[trackIdx].url; audioEl.volume = parseFloat(document.getElementById('music-vol').value) || 0.8;
+        audioEl.play().catch(() => {}); updateMusicUI();
+      }
+      function toggleMusicPlay() {
+        if (activeSynth) { stopSynth(); updateMusicUI(); return; }
+        if (!playlist.length) { startSynth('pulse128'); return; }
+        if (trackIdx < 0) { playTrack(0); return; }
+        if (audioEl.paused) audioEl.play().catch(() => {}); else audioEl.pause();
+        updateMusicUI();
+      }
+      function nextTrack() {
+        if (!playlist.length) { const m = ['pulse128', 'focus40', 'ambient']; startSynth(m[(m.indexOf(activeSynth) + 1) % m.length]); return; }
+        playTrack(shuffleOn ? Math.floor(Math.random() * playlist.length) : trackIdx + 1);
+      }
+      async function addAudioFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(f.name));
+        if (!files.length) return;
+        const pl = getActivePlaylistObj();
+        for (const f of files) {
+          const id = 'tr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name = f.name.replace(/\.[^.]+$/, '');
+          await idbPutTrack(id, f);
+          pl.tracks.push({ id, name }); playlist.push({ id, name, url: URL.createObjectURL(f), nativeUri: '' });
+        }
+        savePlaylistsMeta(); if (trackIdx < 0) playTrack(0); else updateMusicUI();
+        showToast(`+${files.length}`);
+      }
+      document.getElementById('music-file-input').addEventListener('change', e => { addAudioFiles(e.target.files); e.target.value = ''; });
+      document.getElementById('music-folder-input').addEventListener('change', e => { addAudioFiles(e.target.files); e.target.value = ''; });
+      document.getElementById('playlist-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-select-pl]'); if (b) { playlistsMeta.activeId = b.dataset.selectPl; trackIdx = -1; savePlaylistsMeta(); hydrateActivePlaylist(); } });
+      document.getElementById('create-playlist-btn').addEventListener('click', () => {
+        const inp = document.getElementById('new-playlist-name'), name = inp.value.trim(); if (!name) return;
+        const id = 'pl-' + Date.now(); playlistsMeta.lists.push({ id, name, folderPath: document.getElementById('folder-path-input').value.trim() || 'Music/Gym', tracks: [] });
+        playlistsMeta.activeId = id; inp.value = ''; trackIdx = -1; savePlaylistsMeta(); hydrateActivePlaylist();
+      });
+      document.getElementById('delete-playlist-btn').addEventListener('click', () => {
+        if (playlistsMeta.lists.length <= 1) return;
+        const pl = getActivePlaylistObj(); pl.tracks.forEach(tr => idbDeleteTrack(tr.id));
+        playlistsMeta.lists = playlistsMeta.lists.filter(l => l.id !== pl.id); playlistsMeta.activeId = playlistsMeta.lists[0].id;
+        trackIdx = -1; savePlaylistsMeta(); hydrateActivePlaylist();
+      });
+      document.getElementById('scan-folder-btn').addEventListener('click', async () => {
+        const path = (document.getElementById('folder-path-input').value || 'Music/Gym').trim();
+        const pl = getActivePlaylistObj(); pl.folderPath = path; savePlaylistsMeta();
+        const Cap = window.Capacitor, FS = Cap && Cap.Plugins && Cap.Plugins.Filesystem;
+        if (!FS) { showToast(getLang() === 'fa' ? 'در نسخه مرورگر از «انتخاب پوشه» استفاده کنید' : 'Use "+ Pick Folder" in browser, or Scan inside APK'); return; }
+        try {
+          if (FS.requestPermissions) await FS.requestPermissions();
+          const res = await FS.readdir({ path, directory: 'EXTERNAL_STORAGE' });
+          const files = (res.files || []).filter(f => /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(f.name || ''));
+          for (const f of files) {
+            const playable = Cap.convertFileSrc ? Cap.convertFileSrc(f.uri || '') : (f.uri || '');
+            const name = f.name.replace(/\.[^.]+$/, '');
+            if (!pl.tracks.some(x => x.name === name)) pl.tracks.push({ id: 'nat-' + Date.now() + Math.random().toString(36).slice(2, 5), name, nativeUri: playable });
+          }
+          savePlaylistsMeta(); await hydrateActivePlaylist(); showToast(`+${files.length}`);
+        } catch (err) { showToast('Allow Audio permission in Android Settings'); }
+      });
+      document.getElementById('music-playlist').addEventListener('click', e => {
+        const del = e.target.closest('button[data-remove-track]');
+        if (del) { e.stopPropagation(); const pl = getActivePlaylistObj(); pl.tracks = pl.tracks.filter(x => x.id !== del.dataset.removeTrack); playlist = playlist.filter(x => x.id !== del.dataset.removeTrack); idbDeleteTrack(del.dataset.removeTrack); savePlaylistsMeta(); updateMusicUI(); return; }
+        const row = e.target.closest('[data-play-idx]'); if (row) playTrack(parseInt(row.dataset.playIdx, 10));
+      });
+      document.getElementById('music-play-btn').addEventListener('click', toggleMusicPlay);
+      document.getElementById('focus-music-toggle').addEventListener('click', toggleMusicPlay);
+      document.getElementById('music-next-btn').addEventListener('click', nextTrack);
+      document.getElementById('focus-music-next').addEventListener('click', nextTrack);
+      document.getElementById('music-prev-btn').addEventListener('click', () => playlist.length ? playTrack(trackIdx - 1) : startSynth('focus40'));
+      document.getElementById('music-shuffle-btn').addEventListener('click', () => { shuffleOn = !shuffleOn; document.getElementById('music-shuffle-btn').classList.toggle('music-live', shuffleOn); });
+      document.getElementById('music-loop-btn').addEventListener('click', () => { loopOn = !loopOn; audioEl.loop = loopOn; document.getElementById('music-loop-btn').classList.toggle('music-live', loopOn); });
+      document.getElementById('music-vol').addEventListener('input', e => { audioEl.volume = parseFloat(e.target.value) || 0.8; });
+      document.getElementById('music-seek').addEventListener('input', e => { if (audioEl.duration) audioEl.currentTime = (parseFloat(e.target.value) / 100) * audioEl.duration; });
+      audioEl.addEventListener('timeupdate', () => {
+        document.getElementById('music-cur-time').textContent = formatMMSS(audioEl.currentTime || 0);
+        document.getElementById('music-dur-time').textContent = formatMMSS(audioEl.duration || 0);
+        if (audioEl.duration) document.getElementById('music-seek').value = ((audioEl.currentTime / audioEl.duration) * 100).toFixed(1);
+      });
+      audioEl.addEventListener('ended', () => { if (!loopOn) nextTrack(); });
+      audioEl.addEventListener('play', updateMusicUI);
+      audioEl.addEventListener('pause', updateMusicUI);
+
+      document.querySelectorAll('.music-sub-btn').forEach(b => b.addEventListener('click', () => {
+        const sub = b.dataset.musicSub;
+        document.querySelectorAll('.music-sub-btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('music-panel-player').classList.toggle('hidden', sub !== 'player');
+        document.getElementById('music-panel-playlists').classList.toggle('hidden', sub !== 'playlists');
+      }));
+
+      // ==================== WORKOUT & SUPERSET LOGIC ====================
+      const getActiveRoutine = () => { const st = getState(); return st.routines.find(r => r.id === st.activeRoutineId) || st.routines[0]; };
+      const calc1RM = (w, r) => { w = parseFloat(w) || 0; r = parseInt(r, 10) || 0; return (w <= 0 || r <= 0) ? 0 : (r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30))); };
+
+      function updateStats() {
+        const st = getState(), r = getActiveRoutine();
+        let vol = 0, done = 0, tot = 0;
+        if (r) r.exercises.forEach(ex => ex.sets.forEach(s => { tot++; if (s.done) { done++; vol += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0); } }));
+        document.getElementById('stat-volume').textContent = `${Math.round(vol).toLocaleString()} ${st.unit}`;
+        document.getElementById('stat-sets').textContent = `${done}/${tot}`;
+        document.getElementById('header-subtitle').textContent = r ? dispName(r.name) : t('ready');
+      }
+
+      function renderWorkout() {
+        const st = getState();
+        document.getElementById('routine-select').innerHTML = st.routines.map(r => `<option value="${r.id}" ${r.id === st.activeRoutineId ? 'selected' : ''}>${dispName(r.name)}</option>`).join('');
+        const r = getActiveRoutine(), el = document.getElementById('workout-exercises-list');
+        if (!r || !r.exercises.length) {
+          el.innerHTML = `<div class="card" style="text-align:center"><div class="text-sm" style="font-weight:700">${getLang() === 'fa' ? 'هنوز حرکتی اضافه نشده' : 'No exercises yet'}</div></div>`;
+          updateStats(); return;
+        }
+        el.innerHTML = r.exercises.map(ex => {
+          const ss = ex.superset || '';
+          const ssClass = ss ? `superset-${ss}` : '';
+          const best = ex.sets.reduce((m, s) => Math.max(m, calc1RM(s.weight, s.reps)), st.prs[ex.name] || 0);
+          return `
+            <div class="card ${ssClass} stack-sm" style="gap:11px">
+              <div class="row-between">
+                <div style="min-width:0">
+                  <div class="row" style="flex-wrap:wrap">
+                    <strong class="text-sm">${dispName(ex.name)}</strong>
+                    <span class="pill">${dispMuscle(ex.muscle)}</span>
+                    <button data-action="cycle-ss" data-uid="${ex.uid}" class="ss-pill ${ss || 'none'}" title="Toggle Superset Group">
+                      ${ss ? `${t('ssTag')} ${ss}` : t('ssNone')}
+                    </button>
+                  </div>
+                  <div class="text-xs text-muted" style="margin-top:4px">${t('startRest')}: <strong>${ex.restSec}s</strong> ${best > 0 ? `&bull; 1RM: <strong class="text-emerald">${best} ${st.unit}</strong>` : ''}</div>
+                </div>
+                <div class="row">
+                  <button data-action="launch-rep" data-uid="${ex.uid}" class="icon-btn" title="Rep Pacer">&#9201;</button>
+                  <button data-action="remove-ex" data-uid="${ex.uid}" class="icon-btn" title="Remove">&times;</button>
+                </div>
+              </div>
+              <div class="set-headers"><div>${t('setCol')}</div><div>${t('weightLabel')} (${st.unit})</div><div>${t('repsLabel')}</div><div>${t('doneCol')}</div></div>
+              <div class="stack-sm" style="gap:6px">
+                ${ex.sets.map((s, idx) => `
+                  <div class="set-row ${s.done ? 'done' : ''}">
+                    <div class="set-num">${idx + 1}</div>
+                    <input type="number" step="0.5" min="0" value="${s.weight}" data-field="weight" data-uid="${ex.uid}" data-sid="${s.id}" class="set-input" />
+                    <input type="number" min="0" value="${s.reps}" data-field="reps" data-uid="${ex.uid}" data-sid="${s.id}" class="set-input" />
+                    <div class="row" style="justify-content:center">
+                      <button data-action="toggle-set" data-uid="${ex.uid}" data-sid="${s.id}" class="check-btn ${s.done ? 'done' : ''}">&#10003;</button>
+                      ${ex.sets.length > 1 ? `<button data-action="del-set" data-uid="${ex.uid}" data-sid="${s.id}" class="del-set-btn">&times;</button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="row-between" style="padding-top:2px">
+                <button data-action="add-set" data-uid="${ex.uid}" class="btn-ghost" style="padding:7px 12px">${t('addSet')}</button>
+                <button data-action="start-rest" data-uid="${ex.uid}" class="icon-btn" style="color:#6EE7B7;border-color:rgba(52,211,153,0.35)">${t('startRest')} ${ex.restSec}s</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        updateStats();
+      }
+
+      function handleSetCompletedSupersetLogic(routine, ex) {
+        const st = getState();
+        if (ex.superset) {
+          const group = routine.exercises.filter(x => x.superset === ex.superset);
+          const idx = group.findIndex(x => x.uid === ex.uid);
+          if (idx >= 0 && idx < group.length - 1) {
+            const nextEx = group[idx + 1];
+            showToast(`${t('ssNextToast')} ${dispName(nextEx.name)}`);
+            return; // Skip rest timer until the last exercise in the superset round!
+          }
+        }
+        if (st.autoRest) startRestTimer(ex.restSec, `${dispName(ex.name)}`);
+      }
+
+      document.getElementById('workout-exercises-list').addEventListener('click', e => {
+        const b = e.target.closest('button[data-action]'); if (!b) return;
+        const { action, uid, sid } = b.dataset, st = getState(), r = getActiveRoutine();
+        const ex = r && r.exercises.find(x => x.uid === uid); if (!ex) return;
+        if (action === 'toggle-set') {
+          const s = ex.sets.find(x => x.id === sid); if (!s) return;
+          s.done = !s.done;
+          if (s.done) {
+            startSessionClock(); playTone(740, 0.1); vibrate(35);
+            const est = calc1RM(s.weight, s.reps); if (est > (st.prs[ex.name] || 0)) st.prs[ex.name] = est;
+            handleSetCompletedSupersetLogic(r, ex);
+          }
+          saveRoot(); renderWorkout();
+        } else if (action === 'cycle-ss') {
+          const order = ['', 'A', 'B', 'C'];
+          ex.superset = order[(order.indexOf(ex.superset || '') + 1) % order.length];
+          saveRoot(); renderWorkout();
+          showToast(ex.superset ? `${t('ssTag')} ${ex.superset}` : (getLang() === 'fa' ? 'سوپرست حذف شد' : 'Superset cleared'));
+        } else if (action === 'add-set') {
+          const last = ex.sets[ex.sets.length - 1] || { weight: 20, reps: 10 };
+          ex.sets.push({ id: 's-' + Math.random().toString(36).slice(2, 9), weight: last.weight, reps: last.reps, done: false });
+          saveRoot(); renderWorkout();
+        } else if (action === 'del-set' && ex.sets.length > 1) {
+          ex.sets = ex.sets.filter(x => x.id !== sid); saveRoot(); renderWorkout();
+        } else if (action === 'remove-ex') {
+          r.exercises = r.exercises.filter(x => x.uid !== uid); saveRoot(); renderWorkout();
+        } else if (action === 'start-rest') {
+          startRestTimer(ex.restSec, dispName(ex.name));
+        } else if (action === 'launch-rep') {
+          const u = ex.sets.find(s => !s.done) || ex.sets[0];
+          document.getElementById('rep-target-reps').value = u ? u.reps : 10;
+          document.getElementById('rep-target-sets').value = ex.sets.length;
+          document.getElementById('rep-rest-sec').value = ex.restSec;
+          resetRepPacer(); switchTab('timers');
+          document.querySelector('.seg-btn[data-timer-mode="rep"]').click();
+        }
+      });
+
+      document.getElementById('workout-exercises-list').addEventListener('input', e => {
+        const inp = e.target.closest('.set-input'); if (!inp) return;
+        const r = getActiveRoutine(), ex = r && r.exercises.find(x => x.uid === inp.dataset.uid);
+        const s = ex && ex.sets.find(x => x.id === inp.dataset.sid); if (!s) return;
+        s[inp.dataset.field] = parseFloat(inp.value) || 0; saveRoot(); updateStats();
+      });
+      document.getElementById('routine-select').addEventListener('change', e => { getState().activeRoutineId = e.target.value; saveRoot(); renderWorkout(); });
+
+      // ==================== FOCUS MODE ====================
+      let focusExIdx = 0;
+      const focusOverlay = document.getElementById('focus-overlay');
+      function getFocusCtx() {
+        const r = getActiveRoutine(); if (!r || !r.exercises.length) return null;
+        focusExIdx = Math.max(0, Math.min(focusExIdx, r.exercises.length - 1));
+        const ex = r.exercises[focusExIdx];
+        let setIdx = ex.sets.findIndex(s => !s.done);
+        const allDone = setIdx === -1; if (allDone) setIdx = ex.sets.length - 1;
+        return { r, ex, set: ex.sets[setIdx], setIdx, allDone };
+      }
+      function renderFocusMode() {
+        const c = getFocusCtx(); if (!c) { focusOverlay.classList.add('hidden'); return; }
+        const st = getState();
+        const ssTag = c.ex.superset ? ` • ${t('ssTag')} ${c.ex.superset}` : '';
+        document.getElementById('focus-muscle').textContent = `${dispMuscle(c.ex.muscle)}${ssTag}`;
+        document.getElementById('focus-ex-name').textContent = dispName(c.ex.name);
+        document.getElementById('focus-set-label').textContent = c.allDone ? t('goalHit') : `${t('setCol')} ${c.setIdx + 1} / ${c.ex.sets.length}`;
+        document.getElementById('focus-unit').textContent = st.unit.toUpperCase();
+        document.getElementById('focus-weight-val').textContent = c.set.weight;
+        document.getElementById('focus-reps-val').textContent = c.set.reps;
+        document.getElementById('focus-complete-set-btn').textContent = c.allDone ? t('nextExBtn') : `${t('doneCol')} (${t('setCol')} ${c.setIdx + 1}) ✓`;
+        updateRestUI(); updateMusicUI();
+      }
+      document.getElementById('enter-focus-btn').addEventListener('click', () => {
+        const r = getActiveRoutine(); if (!r || !r.exercises.length) return;
+        const first = r.exercises.findIndex(ex => ex.sets.some(s => !s.done));
+        focusExIdx = first >= 0 ? first : 0; focusOverlay.classList.remove('hidden'); startSessionClock(); renderFocusMode();
+      });
+      document.getElementById('exit-focus-btn').addEventListener('click', () => { focusOverlay.classList.add('hidden'); renderWorkout(); updateRestUI(); });
+      document.getElementById('focus-w-minus').addEventListener('click', () => { const c = getFocusCtx(); if (c) { c.set.weight = Math.max(0, +(parseFloat(c.set.weight) - 2.5).toFixed(2)); saveRoot(); renderFocusMode(); } });
+      document.getElementById('focus-w-plus').addEventListener('click', () => { const c = getFocusCtx(); if (c) { c.set.weight = +(parseFloat(c.set.weight) + 2.5).toFixed(2); saveRoot(); renderFocusMode(); } });
+      document.getElementById('focus-r-minus').addEventListener('click', () => { const c = getFocusCtx(); if (c) { c.set.reps = Math.max(1, (parseInt(c.set.reps, 10) || 1) - 1); saveRoot(); renderFocusMode(); } });
+      document.getElementById('focus-r-plus').addEventListener('click', () => { const c = getFocusCtx(); if (c) { c.set.reps = (parseInt(c.set.reps, 10) || 0) + 1; saveRoot(); renderFocusMode(); } });
+      document.getElementById('focus-complete-set-btn').addEventListener('click', () => {
+        const c = getFocusCtx(); if (!c) return;
+        if (c.allDone) { if (focusExIdx < c.r.exercises.length - 1) { focusExIdx++; renderFocusMode(); } else { focusOverlay.classList.add('hidden'); renderWorkout(); } return; }
+        const st = getState(); c.set.done = true; playTone(740, 0.1); vibrate(45);
+        const est = calc1RM(c.set.weight, c.set.reps); if (est > (st.prs[c.ex.name] || 0)) st.prs[c.ex.name] = est;
+        // Auto-jump to paired superset exercise in Focus Mode!
+        if (c.ex.superset) {
+          const group = c.r.exercises.filter(x => x.superset === c.ex.superset);
+          const gIdx = group.findIndex(x => x.uid === c.ex.uid);
+          if (gIdx >= 0 && gIdx < group.length - 1) {
+            const nextUid = group[gIdx + 1].uid;
+            focusExIdx = c.r.exercises.findIndex(x => x.uid === nextUid);
+            showToast(`${t('ssNextToast')} ${dispName(group[gIdx + 1].name)}`);
+            saveRoot(); renderWorkout(); renderFocusMode(); return;
+          }
+        }
+        if (st.autoRest) startRestTimer(c.ex.restSec, dispName(c.ex.name));
+        saveRoot(); renderWorkout(); renderFocusMode();
+      });
+      document.getElementById('focus-prev-ex').addEventListener('click', () => { if (focusExIdx > 0) { focusExIdx--; renderFocusMode(); } });
+      document.getElementById('focus-next-ex').addEventListener('click', () => { const r = getActiveRoutine(); if (r && focusExIdx < r.exercises.length - 1) { focusExIdx++; renderFocusMode(); } });
+
+      // ==================== IMPORT PLAN (.TXT WITH SUPERSET SUPPORT) ====================
+      const SAMPLE_PLAN = `# Push Day\nBarbell Bench Press | Chest | 4x8 | 60 | 90 | SS-A\nIncline Dumbbell Press | Chest | 3x10 | 22.5 | 75 | SS-A\nOverhead Shoulder Press | Shoulders | 3x8 | 40 | 90\n\n# Pull Day\nPull-Ups | Back | 4x10 | 0 | 90\nSeated Cable Row | Back | 3x10 | 50 | 75`;
+      const planModal = document.getElementById('modal-import-plan');
+      document.getElementById('open-import-plan-btn').addEventListener('click', () => planModal.classList.remove('hidden'));
+      document.getElementById('close-import-plan-modal').addEventListener('click', () => planModal.classList.add('hidden'));
+      document.getElementById('download-sample-plan-btn').addEventListener('click', () => {
+        const b = new Blob([SAMPLE_PLAN], { type: 'text/plain' }), u = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = u; a.download = 'ironpulse-plan.txt'; a.click(); URL.revokeObjectURL(u);
+      });
+      document.getElementById('plan-file-input').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const rd = new FileReader(); rd.onload = () => { document.getElementById('plan-text-input').value = rd.result; }; rd.readAsText(f); e.target.value = '';
+      });
+      document.getElementById('apply-plan-btn').addEventListener('click', () => {
+        const text = (document.getElementById('plan-text-input').value || '').trim(); if (!text) return;
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = []; let cur = null;
+        for (const line of lines) {
+          if (line.startsWith('#')) { cur = { id: 'r-' + Date.now() + '-' + parsed.length, name: line.replace(/^#+\s*/, '').trim() || 'Routine', exercises: [] }; parsed.push(cur); }
+          else {
+            if (!cur) { cur = { id: 'r-' + Date.now(), name: 'Imported Plan', exercises: [] }; parsed.push(cur); }
+            const p = line.split('|').map(x => x.trim()), name = p[0]; if (!name) continue;
+            const muscle = p[1] || 'Chest', sr = (p[2] || '3x10').match(/(\d+)\s*[xX×]\s*(\d+)/);
+            const setsCount = sr ? Math.max(1, parseInt(sr[1], 10)) : 3, reps = sr ? Math.max(1, parseInt(sr[2], 10)) : 10;
+            const weight = p[3] ? Math.max(0, parseFloat(p[3]) || 0) : 20, restSec = p[4] ? Math.max(10, parseInt(p[4], 10) || 90) : 90;
+            const ssRaw = (p[5] || '').toUpperCase().replace(/[^ABC]/g, '');
+            const superset = ['A', 'B', 'C'].includes(ssRaw) ? ssRaw : '';
+            cur.exercises.push({ uid: 'w-' + Math.random().toString(36).slice(2, 9), exerciseId: 'imp-' + Math.random().toString(36).slice(2, 6), name, muscle, restSec, superset, sets: makeSets(setsCount, weight, reps) });
+          }
+        }
+        const valid = parsed.filter(r => r.exercises.length > 0); if (!valid.length) return;
+        const st = getState(); valid.forEach(r => st.routines.unshift(r)); st.activeRoutineId = valid[0].id;
+        saveRoot(); planModal.classList.add('hidden'); renderWorkout(); showToast(`+${valid.length}`);
+      });
+
+      // ==================== FINISH WORKOUT ====================
+      const finModal = document.getElementById('modal-finish-workout');
+      document.getElementById('finish-workout-btn').addEventListener('click', () => {
+        const st = getState(), r = getActiveRoutine(); let done = 0, vol = 0, reps = 0;
+        r.exercises.forEach(ex => ex.sets.forEach(s => { if (s.done) { done++; vol += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0); reps += parseInt(s.reps, 10) || 0; } }));
+        if (!done) { showToast(getLang() === 'fa' ? 'حداقل یک ست را تیک بزنید' : 'Complete at least one set'); return; }
+        document.getElementById('finish-summary-text').textContent = `${dispName(r.name)} • ${formatMMSS(sessionSeconds)}`;
+        document.getElementById('finish-metrics').innerHTML = `
+          <div class="stat-box"><div class="stat-label">${t('setsLabel')}</div><div class="stat-val text-emerald">${done}</div></div>
+          <div class="stat-box"><div class="stat-label">${st.unit}</div><div class="stat-val">${Math.round(vol)}</div></div>
+          <div class="stat-box"><div class="stat-label">${t('repsLabel')}</div><div class="stat-val text-cyan">${reps}</div></div>
+        `;
+        finModal.classList.remove('hidden');
+      });
+      document.getElementById('cancel-finish-btn').addEventListener('click', () => finModal.classList.add('hidden'));
+      document.getElementById('confirm-finish-btn').addEventListener('click', () => {
+        const st = getState(), r = getActiveRoutine(); let done = 0, vol = 0, reps = 0;
+        r.exercises.forEach(ex => ex.sets.forEach(s => {
+          if (s.done) { done++; vol += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0); reps += parseInt(s.reps, 10) || 0; const est = calc1RM(s.weight, s.reps); if (est > (st.prs[ex.name] || 0)) st.prs[ex.name] = est; s.done = false; }
+        }));
+        st.history.unshift({ id: 'h-' + Date.now(), date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }), routineName: r.name, durationSec: sessionSeconds, sets: done, reps, volume: Math.round(vol), unit: st.unit });
+        sessionRunning = false; clearInterval(sessionInterval); sessionSeconds = 0; goalAlerted = false; updateSessionClockUI();
+        saveRoot(); finModal.classList.add('hidden'); renderWorkout(); renderProgress();
+      });
+
+      // ==================== LIBRARY & ADD BY HAND ====================
+      const MUSCLES = ['All', 'Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'];
+      function renderLibrary() {
+        const st = getState();
+        document.getElementById('muscle-filters').innerHTML = MUSCLES.map(m => `<button data-muscle="${m}" class="filter-pill ${selectedMuscleFilter === m ? 'active' : ''}">${dispMuscle(m)}</button>`).join('');
+        const q = (document.getElementById('library-search').value || '').trim().toLowerCase();
+        const items = st.library.filter(e => (selectedMuscleFilter === 'All' || e.muscle === selectedMuscleFilter) && (!q || e.name.toLowerCase().includes(q) || dispName(e.name).toLowerCase().includes(q)));
+        document.getElementById('library-list').innerHTML = items.map(e => `
+          <div class="card row-between" style="padding:13px 15px">
+            <div><div class="text-sm" style="font-weight:700">${dispName(e.name)}</div><div class="text-xs text-muted">${dispMuscle(e.muscle)} &bull; ${e.defaultSets}x${e.defaultReps}</div></div>
+            <button data-add-lib="${e.id}" class="icon-btn" style="color:#6EE7B7;border-color:rgba(52,211,153,0.35)">${t('addBtn')}</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('muscle-filters').addEventListener('click', e => { const p = e.target.closest('.filter-pill'); if (p) { selectedMuscleFilter = p.dataset.muscle; renderLibrary(); } });
+      document.getElementById('library-search').addEventListener('input', renderLibrary);
+      document.getElementById('library-list').addEventListener('click', e => {
+        const b = e.target.closest('button[data-add-lib]'); if (!b) return;
+        const st = getState(), ex = st.library.find(x => x.id === b.dataset.addLib), r = getActiveRoutine(); if (!ex || !r) return;
+        r.exercises.push({ uid: 'w-' + Math.random().toString(36).slice(2, 9), exerciseId: ex.id, name: ex.name, muscle: ex.muscle, restSec: ex.defaultRest, superset: '', sets: makeSets(ex.defaultSets, ex.defaultWeight, ex.defaultReps) });
+        saveRoot(); renderWorkout(); switchTab('workout');
+      });
+
+      const createModal = document.getElementById('modal-create-exercise');
+      const openCreate = () => { document.getElementById('new-ex-name').value = ''; createModal.classList.remove('hidden'); };
+      document.getElementById('open-custom-ex-btn').addEventListener('click', openCreate);
+      document.getElementById('library-new-btn').addEventListener('click', openCreate);
+      document.getElementById('close-create-modal').addEventListener('click', () => createModal.classList.add('hidden'));
+      document.getElementById('open-picker-btn').addEventListener('click', () => switchTab('exercises'));
+      document.getElementById('save-new-ex-btn').addEventListener('click', () => {
+        const name = document.getElementById('new-ex-name').value.trim(); if (!name) return;
+        const muscle = document.getElementById('new-ex-muscle').value, superset = document.getElementById('new-ex-superset').value;
+        const restSec = Math.max(10, parseInt(document.getElementById('new-ex-rest').value, 10) || 90);
+        const setsCount = Math.max(1, parseInt(document.getElementById('new-ex-sets').value, 10) || 3);
+        const weight = Math.max(0, parseFloat(document.getElementById('new-ex-weight').value) || 0);
+        const reps = Math.max(1, parseInt(document.getElementById('new-ex-reps').value, 10) || 10);
+        const st = getState(), item = { id: 'ex-' + Date.now(), name, muscle, defaultRest: restSec, defaultWeight: weight, defaultReps: reps, defaultSets: setsCount };
+        st.library.unshift(item);
+        const r = getActiveRoutine();
+        if (r) r.exercises.push({ uid: 'w-' + Math.random().toString(36).slice(2, 9), exerciseId: item.id, name, muscle, restSec, superset, sets: makeSets(setsCount, weight, reps) });
+        saveRoot(); createModal.classList.add('hidden'); renderLibrary(); renderWorkout(); switchTab('workout');
+      });
+
+      // ==================== NUTRITION, STATS & SETTINGS ====================
+      function ensureNutrition() {
+        const st = getState(), today = new Date().toISOString().slice(0, 10);
+        if (!st.nutrition) st.nutrition = createAccountData().nutrition;
+        if (st.nutrition.lastDate !== today) { st.nutrition.lastDate = today; st.nutrition.proteinLogs = []; st.nutrition.supplements.forEach(s => { s.taken = false; }); saveRoot(); }
+        return st.nutrition;
+      }
+      function renderNutrition() {
+        const nut = ensureNutrition(), total = nut.proteinLogs.reduce((s, x) => s + (parseFloat(x.grams) || 0), 0);
+        const goal = Math.max(20, parseInt(nut.proteinGoal, 10) || 150), rem = Math.max(0, goal - total);
+        document.getElementById('protein-date-label').textContent = nut.lastDate;
+        document.getElementById('protein-goal-input').value = goal;
+        document.getElementById('protein-total-val').innerHTML = `${Math.round(total)}g <span class="text-xs text-muted">/ ${goal}g</span>`;
+        document.getElementById('protein-rem-val').textContent = rem === 0 ? t('goalHit') : `${Math.round(rem)}g ${t('leftText')}`;
+        document.getElementById('protein-goal-bar').style.width = Math.min(100, (total / goal) * 100).toFixed(1) + '%';
+        document.getElementById('protein-log-list').innerHTML = nut.proteinLogs.map(item => `
+          <div class="track-item" style="padding:8px 11px">
+            <div class="text-xs" style="font-weight:700">${item.source} <span class="text-muted" style="font-weight:500">&bull; ${item.time}</span></div>
+            <div class="row" style="gap:8px"><span class="text-xs text-emerald" style="font-weight:800">+${item.grams}g</span><button data-del-protein="${item.id}" class="del-set-btn">&times;</button></div>
+          </div>
+        `).join('');
+        const taken = nut.supplements.filter(s => s.taken).length;
+        document.getElementById('supp-done-badge').textContent = `${taken} / ${nut.supplements.length} ${t('takenText')}`;
+        document.getElementById('supplements-list').innerHTML = nut.supplements.map(s => `
+          <div class="track-item ${s.taken ? 'active' : ''}" data-toggle-supp="${s.id}" style="cursor:pointer;padding:9px 12px">
+            <div class="row" style="min-width:0;flex:1">
+              <span class="check-btn ${s.taken ? 'done' : ''}" style="width:28px;height:28px;flex-shrink:0">${s.taken ? '&#10003;' : ''}</span>
+              <div style="min-width:0"><div class="text-xs" style="font-weight:800;${s.taken ? 'text-decoration:line-through;opacity:0.75' : ''}">${dispName(s.name)}</div><div class="text-xs text-muted">${s.dose || ''}</div></div>
+            </div>
+            <button data-del-supp="${s.id}" class="del-set-btn">&times;</button>
+          </div>
+        `).join('');
+      }
+      function addProtein(g, src) {
+        const nut = ensureNutrition();
+        nut.proteinLogs.unshift({ id: 'p-' + Date.now() + Math.random().toString(36).slice(2, 5), grams: g, source: src, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        playTone(720, 0.08); vibrate(30); saveRoot(); renderNutrition();
+      }
+      document.getElementById('protein-goal-input').addEventListener('change', e => { ensureNutrition().proteinGoal = Math.max(20, parseInt(e.target.value, 10) || 150); saveRoot(); renderNutrition(); });
+      document.querySelectorAll('button[data-quick-protein]').forEach(b => b.addEventListener('click', () => addProtein(parseFloat(b.dataset.quickProtein), b.dataset.quickLabel)));
+      document.getElementById('add-protein-btn').addEventListener('click', () => {
+        const g = parseFloat(document.getElementById('protein-grams-input').value); if (!g || g <= 0) return;
+        addProtein(g, document.getElementById('protein-source-input').value.trim() || 'Protein');
+        document.getElementById('protein-grams-input').value = ''; document.getElementById('protein-source-input').value = '';
+      });
+      document.getElementById('protein-log-list').addEventListener('click', e => { const d = e.target.closest('button[data-del-protein]'); if (d) { const n = ensureNutrition(); n.proteinLogs = n.proteinLogs.filter(x => x.id !== d.dataset.delProtein); saveRoot(); renderNutrition(); } });
+      document.getElementById('supplements-list').addEventListener('click', e => {
+        const d = e.target.closest('button[data-del-supp]');
+        if (d) { e.stopPropagation(); const n = ensureNutrition(); n.supplements = n.supplements.filter(s => s.id !== d.dataset.delSupp); saveRoot(); renderNutrition(); return; }
+        const r = e.target.closest('[data-toggle-supp]');
+        if (r) { const item = ensureNutrition().supplements.find(s => s.id === r.dataset.toggleSupp); if (item) { item.taken = !item.taken; if (item.taken) { playTone(780, 0.08); vibrate(30); } saveRoot(); renderNutrition(); } }
+      });
+      document.getElementById('add-supp-btn').addEventListener('click', () => {
+        const name = document.getElementById('new-supp-name').value.trim(); if (!name) return;
+        ensureNutrition().supplements.push({ id: 'sup-' + Date.now(), name, dose: document.getElementById('new-supp-dose').value.trim(), taken: false });
+        document.getElementById('new-supp-name').value = ''; document.getElementById('new-supp-dose').value = ''; saveRoot(); renderNutrition();
+      });
+
+      function renderPlates() {
+        const st = getState(), target = parseFloat(document.getElementById('plate-target-input').value) || 0, bar = parseFloat(document.getElementById('plate-bar-input').value) || 0;
+        document.getElementById('plate-unit-badge').textContent = st.unit.toUpperCase();
+        const el = document.getElementById('plate-result');
+        if (target <= bar) { el.innerHTML = `<span class="text-xs text-muted">${bar} ${st.unit}</span>`; return; }
+        const perSide = (target - bar) / 2, plates = st.unit === 'kg' ? [25, 20, 15, 10, 5, 2.5, 1.25] : [45, 35, 25, 10, 5, 2.5];
+        let rem = perSide, used = [];
+        for (const p of plates) { const c = Math.floor((rem + 0.0001) / p); if (c > 0) { used.push({ p, c }); rem = +(rem - c * p).toFixed(2); } }
+        el.innerHTML = `<div class="row-between" style="margin-bottom:8px"><strong class="text-xs">${getLang() === 'fa' ? 'هر طرف هالتر:' : 'Per side:'} ${perSide} ${st.unit}</strong></div><div class="row" style="flex-wrap:wrap">${used.map(u => `<span class="pill" style="background:var(--indigo-soft);color:#C7D2FE">${u.c}&times; ${u.p}${st.unit}</span>`).join('')}</div>`;
+      }
+      document.getElementById('plate-target-input').addEventListener('input', renderPlates);
+      document.getElementById('plate-bar-input').addEventListener('input', renderPlates);
+
+      function renderProgress() {
+        const st = getState();
+        renderNutrition(); renderPlates();
+        const prs = Object.entries(st.prs);
+        document.getElementById('pr-list').innerHTML = prs.length ? prs.map(([n, v]) => `<div class="stat-box row-between" style="padding:9px 12px"><span class="text-xs" style="font-weight:700">${dispName(n)}</span><span class="text-xs text-emerald" style="font-weight:800">${v} ${st.unit}</span></div>`).join('') : `<div class="text-xs text-muted">—</div>`;
+        document.getElementById('history-count').textContent = String(st.history.length);
+        document.getElementById('history-list').innerHTML = st.history.length ? st.history.map(h => `<div class="stat-box row-between" style="padding:9px 12px;text-align:start"><div><div class="text-xs" style="font-weight:800">${dispName(h.routineName)}</div><div class="text-xs text-muted">${h.date} &bull; ${formatMMSS(h.durationSec)}</div></div><div style="text-align:end"><div class="text-xs text-emerald" style="font-weight:800">${h.volume.toLocaleString()} ${h.unit}</div><div class="text-xs text-muted">${h.sets} ${t('setsShort')}</div></div></div>`).join('') : `<div class="text-xs text-muted">—</div>`;
+      }
+
+      document.querySelectorAll('.prog-sub-btn').forEach(b => b.addEventListener('click', () => {
+        const sub = b.dataset.progSub;
+        document.querySelectorAll('.prog-sub-btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('prog-panel-nutrition').classList.toggle('hidden', sub !== 'nutrition');
+        document.getElementById('prog-panel-stats').classList.toggle('hidden', sub !== 'stats');
+        document.getElementById('prog-panel-settings').classList.toggle('hidden', sub !== 'settings');
+      }));
+
+      function syncSettings() {
+        const st = getState();
+        document.getElementById('unit-toggle-btn').textContent = st.unit.toUpperCase();
+        document.getElementById('sound-toggle-btn').classList.toggle('on', st.sound);
+        document.getElementById('toggle-autorest').classList.toggle('on', st.autoRest);
+        document.getElementById('setting-goal-min').value = st.workoutGoalMin || 60;
+      }
+      document.getElementById('unit-toggle-btn').addEventListener('click', () => { const st = getState(); st.unit = st.unit === 'kg' ? 'lb' : 'kg'; document.getElementById('plate-bar-input').value = st.unit === 'kg' ? 20 : 45; saveRoot(); syncSettings(); renderWorkout(); renderProgress(); });
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => { const st = getState(); st.sound = !st.sound; saveRoot(); syncSettings(); if (st.sound) playTone(660, 0.1); });
+      document.getElementById('toggle-autorest').addEventListener('click', () => { const st = getState(); st.autoRest = !st.autoRest; saveRoot(); syncSettings(); });
+      document.getElementById('setting-goal-min').addEventListener('change', e => { getState().workoutGoalMin = Math.max(10, parseInt(e.target.value, 10) || 60); saveRoot(); updateSessionClockUI(); });
+      document.getElementById('export-data-btn').addEventListener('click', () => {
+        const acc = getAccount(), b = new Blob([JSON.stringify(acc.data, null, 2)], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = u; a.download = `ironpulse-${acc.name.toLowerCase().replace(/\s+/g, '-')}.json`; a.click(); URL.revokeObjectURL(u);
+      });
+      document.getElementById('import-data-input').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const rd = new FileReader(); rd.onload = () => { try { const p = JSON.parse(rd.result); if (p && Array.isArray(p.routines)) { getAccount().data = p; saveRoot(); refreshAllUI(); showToast('OK'); } } catch (err) {} }; rd.readAsText(f); e.target.value = '';
+      });
+
+      function switchTab(tab) {
+        activeTab = tab;
+        ['workout', 'timers', 'music', 'exercises', 'progress'].forEach(x => document.getElementById('view-' + x).classList.toggle('hidden', x !== tab));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        if (tab === 'progress') renderProgress();
+        if (tab === 'exercises') renderLibrary();
+        if (tab === 'music') updateMusicUI();
+        updateRestUI();
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      function refreshAllUI() {
+        applyLanguage();
+        renderAccountHeader();
+        syncSettings();
+        renderWorkout();
+        renderLibrary();
+        renderProgress();
+        updateSessionClockUI();
+        updateRestUI();
+        updateRepUI();
+        updateSW();
+        updateMusicUI();
+      }
+
+      refreshAllUI();
+      openAudioDB().then(() => hydrateActivePlaylist());
+    })();
+  </script>
+</body>
+</html>
